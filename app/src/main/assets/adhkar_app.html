@@ -77,114 +77,61 @@
     .app-shell {
       max-width: 780px;
       margin: 0 auto;
-      padding: 10px 12px 24px;
+      padding: 16px 16px 84px;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 10px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       box-shadow: var(--shadow);
-      margin-bottom: 10px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
+      gap: 10px;
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--primary), var(--primary-light));
       display: grid;
       place-items: center;
       color: var(--accent);
       font-weight: bold;
-      font-size: 15px;
+      font-size: 18px;
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
     [data-theme="dark"] .brand-title { color: var(--accent); }
+    .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
 
     .icon-btn {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 1rem;
-      flex-shrink: 0;
+      font-size: 1.05rem;
       transition: transform 0.15s, background 0.2s;
     }
-
-    /* Side Drawer Menu */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 80;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-    .drawer-panel {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 280px;
-      max-width: 82vw;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      box-shadow: -8px 0 28px rgba(0,0,0,0.2);
-      z-index: 85;
-      padding: 16px;
-      overflow-y: auto;
-      transform: translateX(100%);
-      transition: transform 0.22s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .drawer-panel.open { transform: translateX(0); }
-    .drawer-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: right;
-      width: 100%;
-    }
-    .drawer-item:hover { background: var(--surface-alt); border-color: var(--border); }
     .icon-btn:hover { transform: translateY(-1px); }
     .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -317,21 +264,21 @@
     .dhikr-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 14px;
+      border-radius: 22px;
+      padding: 22px 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 10px;
+      margin-bottom: 16px;
       position: relative;
       transition: border-color 0.25s;
     }
     .dhikr-card.done { border-color: var(--success); }
 
     .dhikr-text {
-      font-size: calc(1.25rem * var(--font-scale));
-      line-height: 1.9;
+      font-size: calc(1.38rem * var(--font-scale));
+      line-height: 2.05;
       color: var(--text);
       white-space: pre-line;
-      margin-bottom: 10px;
+      margin-bottom: 16px;
     }
 
     .dhikr-meta {
@@ -374,11 +321,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 12px;
+      gap: 12px;
+      padding: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 22px;
       box-shadow: var(--shadow);
     }
 
@@ -388,18 +335,18 @@
       justify-content: space-between;
       width: 100%;
       max-width: 420px;
-      gap: 10px;
+      gap: 12px;
     }
 
     .tap-circle {
-      width: 88px;
-      height: 88px;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      border: 3px solid var(--accent);
+      border: 4px solid var(--accent);
       background: linear-gradient(145deg, var(--primary), var(--primary-light));
       color: #FFFFFF;
       font-family: inherit;
-      font-size: 1.65rem;
+      font-size: 1.9rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(15, 61, 46, 0.25);
@@ -538,47 +485,28 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <button class="icon-btn" id="btnMenuOpen" title="القائمة" aria-label="القائمة">☰</button>
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">۞</div>
-        <div class="brand-title">أذكار الصباح والمساء والرقية الشرعية</div>
+        <div>
+          <div class="brand-title">أذكار الصباح والمساء والرقية الشرعية</div>
+          <div class="brand-sub" id="dateHeader">جاري تحميل التاريخ...</div>
+        </div>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnHome" title="الرئيسية" aria-label="الرئيسية">🏠</button>
         <button class="icon-btn" id="btnTheme" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">🌙</button>
+        <button class="icon-btn" id="btnSearchTop" title="البحث" aria-label="البحث">🔍</button>
+        <button class="icon-btn" id="btnAboutTop" title="حول البرنامج" aria-label="حول البرنامج">ℹ️</button>
+        <button class="icon-btn" id="btnSettingsTop" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
       </div>
     </header>
-
-    <!-- Side Drawer Menu -->
-    <div class="drawer-backdrop" id="drawerBackdrop"></div>
-    <nav class="drawer-panel" id="drawerPanel" aria-label="القائمة الرئيسية">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:4px;">
-        <strong style="color:var(--primary);">القائمة</strong>
-        <button class="icon-btn" id="btnMenuClose" aria-label="إغلاق القائمة">✕</button>
-      </div>
-      <button class="drawer-item" data-nav="home">🏠 الرئيسية</button>
-      <button class="drawer-item" data-nav="morning">☀️ أذكار الصباح</button>
-      <button class="drawer-item" data-nav="evening">🌙 أذكار المساء</button>
-      <button class="drawer-item" data-nav="ruqyah">🛡️ الرقية الشرعية الشاملة</button>
-      <button class="drawer-item" data-nav="shared">📿 الأذكار المشتركة</button>
-      <button class="drawer-item" data-nav="favorites">❤️ الأذكار المفضلة</button>
-      <button class="drawer-item" data-nav="all">📖 جميع الأذكار</button>
-      <button class="drawer-item" data-nav="search">🔍 البحث في الأذكار</button>
-      <button class="drawer-item" data-nav="datecalc">📅 محوّل التاريخ وحساب العمر</button>
-      <button class="drawer-item" data-nav="stats">📊 الإحصائيات والسجل</button>
-      <button class="drawer-item" data-nav="settings">⚙️ الإعدادات والتخصيص</button>
-      <button class="drawer-item" data-nav="about">ℹ️ حول البرنامج</button>
-    </nav>
 
     <!-- HOME VIEW -->
     <main id="viewHome">
       <section class="guidance-banner">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <span class="badge" id="timeWindowBadge">الوقت الإرشادي</span>
-          <span id="dateHeader" style="font-size:0.8rem; opacity:0.95;">جاري تحميل التاريخ...</span>
-        </div>
-        <div id="timeGuidanceText" style="font-size: 0.94rem;"></div>
-        <div id="overallSummaryText" style="font-size: 0.84rem; opacity: 0.92;"></div>
+        <span class="badge" id="timeWindowBadge">الوقت الإرشادي</span>
+        <div id="timeGuidanceText" style="font-size: 0.98rem;"></div>
+        <div id="overallSummaryText" style="font-size: 0.86rem; opacity: 0.92;"></div>
       </section>
 
       <section class="main-grid">
@@ -618,10 +546,6 @@
         <button class="quick-btn" id="openFavBtn"><span class="ico">❤️</span><span>المفضلة</span></button>
         <button class="quick-btn" id="openAllBtn"><span class="ico">📖</span><span>جميع الأذكار</span></button>
         <button class="quick-btn" id="openStatsBtn"><span class="ico">📊</span><span>الإحصائيات</span></button>
-        <button class="quick-btn" id="openDateCalcBtn"><span class="ico">📅</span><span>التاريخ والعمر</span></button>
-        <button class="quick-btn" id="openSearchBtnHome"><span class="ico">🔍</span><span>البحث</span></button>
-        <button class="quick-btn" id="openSettingsBtnHome"><span class="ico">⚙️</span><span>الإعدادات</span></button>
-        <button class="quick-btn" id="openAboutBtnHome"><span class="ico">ℹ️</span><span>حول البرنامج</span></button>
       </section>
     </main>
 
@@ -797,71 +721,6 @@
       </div>
 
       <div id="ruqyahContent"></div>
-    </section>
-
-    <!-- DATE CONVERTER & AGE CALCULATOR VIEW -->
-    <section id="viewDateCalc" class="hidden">
-      <div class="reader-header">
-        <button class="small-btn" id="dateCalcBackBtn">→ الرئيسية</button>
-        <strong>محوّل التاريخ وحساب العمر</strong>
-        <span></span>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="dateCalcTabs">
-        <button class="small-btn active" data-dc-tab="g2h">ميلادي ← هجري</button>
-        <button class="small-btn" data-dc-tab="h2g">هجري ← ميلادي</button>
-        <button class="small-btn" data-dc-tab="age">🎂 حساب العمر</button>
-      </div>
-
-      <div class="card" id="dcPanelG2H">
-        <h3 style="font-size:1.05rem; margin-bottom:10px; color:var(--primary);">تحويل من ميلادي إلى هجري</h3>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
-          <div><label style="font-size:0.82rem;">اليوم</label><input type="number" id="gDay" class="search-input" style="margin:4px 0 0;" min="1" max="31" /></div>
-          <div><label style="font-size:0.82rem;">الشهر</label><input type="number" id="gMonth" class="search-input" style="margin:4px 0 0;" min="1" max="12" /></div>
-          <div><label style="font-size:0.82rem;">السنة</label><input type="number" id="gYear" class="search-input" style="margin:4px 0 0;" min="1900" max="2100" /></div>
-        </div>
-        <button class="small-btn active" id="btnConvertG2H" style="width:100%; justify-content:center; padding:10px;">تحويل إلى هجري</button>
-        <div id="resG2H" style="margin-top:12px; padding:12px; border-radius:12px; background:var(--surface-alt); text-align:center; font-weight:700;"></div>
-      </div>
-
-      <div class="card hidden" id="dcPanelH2G">
-        <h3 style="font-size:1.05rem; margin-bottom:10px; color:var(--primary);">تحويل من هجري إلى ميلادي</h3>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
-          <div><label style="font-size:0.82rem;">اليوم</label><input type="number" id="hDay" class="search-input" style="margin:4px 0 0;" min="1" max="30" /></div>
-          <div>
-            <label style="font-size:0.82rem;">الشهر الهجري</label>
-            <select id="hMonth" class="search-input" style="margin:4px 0 0; padding:10px 6px;">
-              <option value="1">1 - محرم</option><option value="2">2 - صفر</option>
-              <option value="3">3 - ربيع الأول</option><option value="4">4 - ربيع الآخر</option>
-              <option value="5">5 - جمادى الأولى</option><option value="6">6 - جمادى الآخرة</option>
-              <option value="7">7 - رجب</option><option value="8">8 - شعبان</option>
-              <option value="9">9 - رمضان</option><option value="10">10 - شوال</option>
-              <option value="11">11 - ذو القعدة</option><option value="12">12 - ذو الحجة</option>
-            </select>
-          </div>
-          <div><label style="font-size:0.82rem;">السنة هـ</label><input type="number" id="hYear" class="search-input" style="margin:4px 0 0;" min="1300" max="1550" /></div>
-        </div>
-        <button class="small-btn active" id="btnConvertH2G" style="width:100%; justify-content:center; padding:10px;">تحويل إلى ميلادي</button>
-        <div id="resH2G" style="margin-top:12px; padding:12px; border-radius:12px; background:var(--surface-alt); text-align:center; font-weight:700;"></div>
-      </div>
-
-      <div class="card hidden" id="dcPanelAge">
-        <h3 style="font-size:1.05rem; margin-bottom:10px; color:var(--primary);">حاسبة العمر الدقيقة</h3>
-        <div style="margin-bottom:10px;">
-          <label style="font-size:0.85rem;">نوع تاريخ الميلاد:</label>
-          <select id="ageCalType" class="search-input" style="margin:4px 0 8px;">
-            <option value="greg">ميلادي</option>
-            <option value="hijri">هجري</option>
-          </select>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
-          <div><label style="font-size:0.82rem;">اليوم</label><input type="number" id="ageDay" class="search-input" style="margin:4px 0 0;" min="1" max="31" value="1" /></div>
-          <div><label style="font-size:0.82rem;">الشهر</label><input type="number" id="ageMonth" class="search-input" style="margin:4px 0 0;" min="1" max="12" value="1" /></div>
-          <div><label style="font-size:0.82rem;">السنة</label><input type="number" id="ageYear" class="search-input" style="margin:4px 0 0;" min="1300" max="2026" value="2000" /></div>
-        </div>
-        <button class="small-btn active" id="btnCalcAge" style="width:100%; justify-content:center; padding:10px;">احسب العمر الآن</button>
-        <div id="resAge" style="margin-top:12px; padding:14px; border-radius:12px; background:var(--surface-alt); line-height:1.9;"></div>
-      </div>
     </section>
 
   <!-- About Modal -->
@@ -1186,7 +1045,7 @@
     }
 
     function switchView(viewId) {
-      ["viewHome", "viewReader", "viewSearch", "viewStats", "viewSettings", "viewRuqyah", "viewDateCalc"].forEach(id => {
+      ["viewHome", "viewReader", "viewSearch", "viewStats", "viewSettings", "viewRuqyah"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
     }
@@ -1617,7 +1476,14 @@
       applyTheme();
       syncSettingsUI();
     });
-
+    document.getElementById("btnSearchTop").addEventListener("click", () => {
+      switchView("viewSearch");
+      renderSearch(document.getElementById("searchInput").value);
+    });
+    document.getElementById("btnSettingsTop").addEventListener("click", () => {
+      syncSettingsUI();
+      switchView("viewSettings");
+    });
 
     document.getElementById("openMorningBtn").addEventListener("click", () => openSection("morning"));
     document.getElementById("openEveningBtn").addEventListener("click", () => openSection("evening"));
@@ -1764,6 +1630,7 @@
     document.getElementById("setEveningTime").addEventListener("change", (e) => { state.eveningTime = e.target.value; saveState(); });
     document.getElementById("btnTestReminder").addEventListener("click", () => showToast("🔔 تذكير: حان وقت أذكار الصباح والمساء"));
     const openAbout = () => document.getElementById("aboutModal").classList.add("open");
+    document.getElementById("btnAboutTop").addEventListener("click", openAbout);
     document.getElementById("btnAboutFromSettings").addEventListener("click", openAbout);
     document.getElementById("closeAboutModal").addEventListener("click", () => document.getElementById("aboutModal").classList.remove("open"));
     document.getElementById("copyPhoneBtn").addEventListener("click", () => copyToClipboard("777759521"));
@@ -1803,191 +1670,6 @@
         if (item) copyToClipboard(item.text);
       }
     });
-
-    // Drawer Menu Logic
-    const closeDrawer = () => {
-      document.getElementById("drawerBackdrop").classList.remove("open");
-      document.getElementById("drawerPanel").classList.remove("open");
-    };
-    const openDrawer = () => {
-      document.getElementById("drawerBackdrop").classList.add("open");
-      document.getElementById("drawerPanel").classList.add("open");
-    };
-    document.getElementById("btnMenuOpen").addEventListener("click", openDrawer);
-    document.getElementById("btnMenuClose").addEventListener("click", closeDrawer);
-    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
-
-    document.getElementById("drawerPanel").addEventListener("click", (e) => {
-      const nav = e.target.closest("[data-nav]")?.getAttribute("data-nav");
-      if (!nav) return;
-      closeDrawer();
-      if (nav === "home") { switchView("viewHome"); renderHome(); }
-      else if (["morning", "evening", "shared", "favorites", "all"].includes(nav)) openSection(nav);
-      else if (nav === "ruqyah") openRuqyah();
-      else if (nav === "search") { switchView("viewSearch"); renderSearch(document.getElementById("searchInput").value); }
-      else if (nav === "datecalc") openDateCalc();
-      else if (nav === "stats") { renderStats(); switchView("viewStats"); }
-      else if (nav === "settings") { syncSettingsUI(); switchView("viewSettings"); }
-      else if (nav === "about") openAbout();
-    });
-
-    // Home extra quick buttons
-    document.getElementById("openDateCalcBtn").addEventListener("click", openDateCalc);
-    document.getElementById("openSearchBtnHome").addEventListener("click", () => {
-      switchView("viewSearch");
-      renderSearch(document.getElementById("searchInput").value);
-    });
-    document.getElementById("openSettingsBtnHome").addEventListener("click", () => {
-      syncSettingsUI();
-      switchView("viewSettings");
-    });
-    document.getElementById("openAboutBtnHome").addEventListener("click", openAbout);
-    document.getElementById("dateCalcBackBtn").addEventListener("click", () => switchView("viewHome"));
-
-    // Offline Hijri <-> Gregorian & Age Calculator (Kuwaiti Civil Algorithm)
-    const HIJRI_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
-    const GREG_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-    const WEEKDAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-
-    function gToJd(y, m, d) {
-      if (m <= 2) { y -= 1; m += 12; }
-      const a = Math.floor(y / 100);
-      const b = 2 - a + Math.floor(a / 4);
-      return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + b - 1524;
-    }
-
-    function jdToG(jd) {
-      const z = Math.floor(jd + 0.5);
-      const a = Math.floor((z - 1867216.25) / 36524.25);
-      const aa = z + 1 + a - Math.floor(a / 4);
-      const b = aa + 1524;
-      const c = Math.floor((b - 122.1) / 365.25);
-      const d = Math.floor(365.25 * c);
-      const e = Math.floor((b - d) / 30.6001);
-      const day = b - d - Math.floor(30.6001 * e);
-      const month = e < 14 ? e - 1 : e - 13;
-      const year = month > 2 ? c - 4716 : c - 4715;
-      return { year, month, day };
-    }
-
-    function hToJd(y, m, d) {
-      return Math.floor((11 * y + 3) / 30) + 354 * y + 30 * m - Math.floor((m - 1) / 2) + d + 1948440 - 385;
-    }
-
-    function jdToH(jd) {
-      let l = jd - 1948440 + 10632;
-      const n = Math.floor((l - 1) / 10631);
-      l = l - 10631 * n + 354;
-      const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
-      l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
-      const month = Math.floor((24 * l) / 709);
-      const day = l - Math.floor((709 * month) / 24);
-      const year = 30 * n + j - 30;
-      return { year, month, day };
-    }
-
-    function weekdayFromJd(jd) {
-      return WEEKDAYS[(jd + 1) % 7];
-    }
-
-    function openDateCalc() {
-      const now = new Date();
-      document.getElementById("gDay").value = now.getDate();
-      document.getElementById("gMonth").value = now.getMonth() + 1;
-      document.getElementById("gYear").value = now.getFullYear();
-      const todayH = jdToH(gToJd(now.getFullYear(), now.getMonth() + 1, now.getDate()));
-      document.getElementById("hDay").value = todayH.day;
-      document.getElementById("hMonth").value = todayH.month;
-      document.getElementById("hYear").value = todayH.year;
-      convertG2H();
-      convertH2G();
-      switchView("viewDateCalc");
-    }
-
-    function convertG2H() {
-      const d = parseInt(document.getElementById("gDay").value, 10);
-      const m = parseInt(document.getElementById("gMonth").value, 10);
-      const y = parseInt(document.getElementById("gYear").value, 10);
-      if (!d || !m || !y || m < 1 || m > 12 || d < 1 || d > 31) {
-        document.getElementById("resG2H").textContent = "يرجى إدخال تاريخ ميلادي صحيح.";
-        return;
-      }
-      const jd = gToJd(y, m, d);
-      const h = jdToH(jd);
-      document.getElementById("resG2H").textContent = `${weekdayFromJd(jd)}، ${h.day} ${HIJRI_MONTHS[h.month - 1]} ${h.year} هـ`;
-    }
-
-    function convertH2G() {
-      const d = parseInt(document.getElementById("hDay").value, 10);
-      const m = parseInt(document.getElementById("hMonth").value, 10);
-      const y = parseInt(document.getElementById("hYear").value, 10);
-      if (!d || !m || !y || m < 1 || m > 12 || d < 1 || d > 30) {
-        document.getElementById("resH2G").textContent = "يرجى إدخال تاريخ هجري صحيح.";
-        return;
-      }
-      const jd = hToJd(y, m, d);
-      const g = jdToG(jd);
-      document.getElementById("resH2G").textContent = `${weekdayFromJd(jd)}، ${g.day} ${GREG_MONTHS[g.month - 1]} ${g.year} م`;
-    }
-
-    function calcAge() {
-      const type = document.getElementById("ageCalType").value;
-      const d = parseInt(document.getElementById("ageDay").value, 10);
-      const m = parseInt(document.getElementById("ageMonth").value, 10);
-      const y = parseInt(document.getElementById("ageYear").value, 10);
-      if (!d || !m || !y || m < 1 || m > 12 || d < 1 || d > 31) {
-        document.getElementById("resAge").textContent = "يرجى إدخال تاريخ ميلاد صحيح.";
-        return;
-      }
-      const birthJd = type === "hijri" ? hToJd(y, m, d) : gToJd(y, m, d);
-      const birthG = jdToG(birthJd);
-      const birthH = jdToH(birthJd);
-      const now = new Date();
-      const todayJd = gToJd(now.getFullYear(), now.getMonth() + 1, now.getDate());
-      if (birthJd > todayJd) {
-        document.getElementById("resAge").textContent = "تاريخ الميلاد لا يمكن أن يكون في المستقبل.";
-        return;
-      }
-
-      // Exact Gregorian Age
-      let gy = now.getFullYear() - birthG.year;
-      let gm = (now.getMonth() + 1) - birthG.month;
-      let gd = now.getDate() - birthG.day;
-      if (gd < 0) {
-        gm -= 1;
-        const prevDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
-        gd += prevDays;
-      }
-      if (gm < 0) { gy -= 1; gm += 12; }
-
-      // Exact Hijri Age
-      const todayH = jdToH(todayJd);
-      let hy = todayH.year - birthH.year;
-      let hm = todayH.month - birthH.month;
-      let hd = todayH.day - birthH.day;
-      if (hd < 0) { hm -= 1; hd += 30; }
-      if (hm < 0) { hy -= 1; hm += 12; }
-
-      const totalDays = todayJd - birthJd;
-      document.getElementById("resAge").innerHTML = `
-        <div><strong>العمر بالميلادي:</strong> ${gy} سنة و ${gm} شهرًا و ${gd} يومًا</div>
-        <div><strong>العمر بالهجري:</strong> ${hy} سنة و ${hm} شهرًا و ${hd} يومًا</div>
-        <div><strong>إجمالي الأيام:</strong> ${totalDays.toLocaleString("en-US")} يومًا</div>
-        <div style="font-size:0.86rem; color:var(--text-muted); margin-top:4px;">يوم الميلاد: ${weekdayFromJd(birthJd)}</div>
-      `;
-    }
-
-    document.getElementById("dateCalcTabs").addEventListener("click", (e) => {
-      const tab = e.target.getAttribute("data-dc-tab");
-      if (!tab) return;
-      document.querySelectorAll("[data-dc-tab]").forEach(b => b.classList.toggle("active", b.getAttribute("data-dc-tab") === tab));
-      document.getElementById("dcPanelG2H").classList.toggle("hidden", tab !== "g2h");
-      document.getElementById("dcPanelH2G").classList.toggle("hidden", tab !== "h2g");
-      document.getElementById("dcPanelAge").classList.toggle("hidden", tab !== "age");
-    });
-    document.getElementById("btnConvertG2H").addEventListener("click", convertG2H);
-    document.getElementById("btnConvertH2G").addEventListener("click", convertH2G);
-    document.getElementById("btnCalcAge").addEventListener("click", calcAge);
 
     // Init
     applyTheme();
