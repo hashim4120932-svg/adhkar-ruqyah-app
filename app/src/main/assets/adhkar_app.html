@@ -146,13 +146,15 @@
       background: rgba(0, 0, 0, 0.45);
       z-index: 80;
       display: none;
+      touch-action: none;
     }
     .drawer-backdrop.open { display: block; }
     .drawer-panel {
       position: fixed;
       top: 0;
       right: 0;
-      bottom: 0;
+      height: 100dvh;
+      max-height: 100dvh;
       width: 280px;
       max-width: 82vw;
       background: var(--surface);
@@ -160,7 +162,11 @@
       box-shadow: -8px 0 28px rgba(0,0,0,0.2);
       z-index: 85;
       padding: 16px;
+      padding-bottom: 32px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       transform: translateX(100%);
       transition: transform 0.22s ease;
       display: flex;
@@ -169,6 +175,7 @@
     }
     .drawer-panel.open { transform: translateX(0); }
     .drawer-item {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -533,9 +540,13 @@
     }
 
     .audio-bar {
-      position: sticky;
-      bottom: 8px;
-      z-index: 45;
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+      z-index: 95;
       background: linear-gradient(135deg, var(--primary), var(--primary-light));
       color: #fff;
       border-radius: 16px;
@@ -699,8 +710,11 @@
           <button class="small-btn" id="toggleListModeBtn">عرض القائمة</button>
         </div>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;">
+      <div class="progress-track" style="margin-bottom:10px;">
         <div class="progress-fill" id="readerProgressBar" style="width:0%"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="small-btn" id="btnAutoListenReader" style="width:100%; justify-content:center; padding:9px 12px;">🎧 استماع تلقائي لجميع الأذكار بالتسلسل</button>
       </div>
 
       <!-- Single Card Mode -->
@@ -876,7 +890,8 @@
         <button class="small-btn" data-ruqyah-tab="guide">📜 كيفية الرقية وضوابطها</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px; background:var(--surface); border:1px solid var(--border); padding:10px 12px; border-radius:14px;">
-        <span style="font-size:0.84rem; color:var(--text-muted);" id="ruqyahAudioInfo">🎧 تلاوة قرآنية اختيارية (يمكن تنزيلها للعمل دون إنترنت)</span>
+        <span id="ruqyahAudioInfo" style="font-size:0.82rem; color:var(--text-muted); width:100%;">🎧 صوت بشري واضح (اختياري دون إنترنت)</span>
+        <button class="small-btn" id="btnAutoListenRuqyah">🎧 استماع متواصل</button>
         <button class="small-btn" id="btnDownloadRuqyahQuick">⬇️ تنزيل التلاوة دون إنترنت</button>
       </div>
 
@@ -970,20 +985,24 @@
           <select id="prayerCitySelect" class="field-input"></select>
         </div>
 
+        <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <label style="font-size:0.86rem; color:var(--text-muted);">طريقة حساب المواقيت:</label>
+            <button class="small-btn" id="btnAutoPrayerMethod">🧭 تحديد الطريقة حسب موقعي</button>
+          </div>
+          <select id="prayerMethodSelect" class="field-input">
+            <option value="MWL">رابطة العالم الإسلامي (الافتراضي)</option>
+            <option value="Makkah">أم القرى (مكة المكرمة)</option>
+            <option value="Egypt">الهيئة المصرية العامة للمساحة</option>
+            <option value="Karachi">جامعة العلوم الإسلامية بكراتشي</option>
+            <option value="ISNA">أمريكا الشمالية (ISNA)</option>
+          </select>
+        </div>
+
         <details style="font-size:0.86rem; color:var(--text-muted);">
-          <summary style="cursor:pointer; font-weight:600; color:var(--primary);">إعدادات الحساب والموقع اليدوي</summary>
+          <summary style="cursor:pointer; font-weight:600; color:var(--primary);">إعدادات مذهب العصر والإحداثيات اليدوية</summary>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-            <div>
-              <label>طريقة الحساب</label>
-              <select id="prayerMethodSelect" class="field-input">
-                <option value="MWL">رابطة العالم الإسلامي (الافتراضي)</option>
-                <option value="Makkah">أم القرى (مكة المكرمة)</option>
-                <option value="Egypt">الهيئة المصرية العامة للمساحة</option>
-                <option value="Karachi">جامعة العلوم الإسلامية بكراتشي</option>
-                <option value="ISNA">أمريكا الشمالية (ISNA)</option>
-              </select>
-            </div>
-            <div>
+            <div style="grid-column: span 2;">
               <label>مذهب العصر</label>
               <select id="prayerAsrSelect" class="field-input">
                 <option value="Shafii">الجمهور (الشافعي/المالكي/الحنبلي)</option>
@@ -1041,9 +1060,9 @@
       </div>
       <div style="width:56px; height:56px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:var(--accent); display:grid; place-items:center; font-size:26px;">۞</div>
       <h3 style="font-size:1.25rem; margin-bottom:4px;">أذكار الصباح والمساء والرقية الشرعية</h3>
-      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.0 • يعمل دون إنترنت</div>
+      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.2 • يعمل دون إنترنت</div>
       <p style="font-size:0.94rem; color:var(--text); margin-bottom:14px; line-height:1.8;">
-        تطبيق إسلامي ميسّر للمحافظة على أذكار الصباح والمساء الثابتة في القرآن الكريم والسنة النبوية الصحيحة، مع توثيق المصادر ودرجات الأحاديث وأعداد التكرار بدقة.
+        تطبيق إسلامي شامل يجمع أذكار الصباح والمساء وأذكار النوم الثابتة في الكتاب والسنة الصحيحة، والرقية الشرعية الشاملة المرتبة بترتيب المصحف الشريف مع الأدعية النبوية، بالإضافة إلى مواقيت الصلوات الدقيقة حسب المنطقة ومحوّل التاريخ الهجري والميلادي وحساب العمر، مع توثيق المصادر ودرجات الأحاديث والاستماع الصوتي ومشاركة البطاقات.
       </p>
       <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:14px;">
         <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:4px;">مصمم البرنامج وصاحب الفكرة</div>
@@ -1869,14 +1888,20 @@
       expEl.classList.toggle("hidden", !showExplanation);
       document.getElementById("btnToggleExplain").textContent = showExplanation ? "إخفاء الشرح" : "💡 الشرح";
       document.getElementById("btnFavSingle").textContent = fav ? "❤️ في المفضلة" : "🤍 المفضلة";
-      const qAudio = getQuranAudioSpec(cur);
+      const audioInfo = getItemAudioSpec(cur);
+      const playBtn = document.getElementById("btnAudioSingle");
       const dlBtn = document.getElementById("btnDownloadAudioSingle");
-      if (qAudio) {
+      if (audioInfo) {
+        playBtn.classList.remove("hidden");
+        const isPlayingThis = playingItemId === cur.id;
+        playBtn.textContent = isPlayingThis ? "⏹ إيقاف" : "🔊 استماع";
+        playBtn.classList.toggle("active", isPlayingThis);
         dlBtn.classList.remove("hidden");
-        checkAudioSpecCached(qAudio).then(cached => {
+        checkAudioItemCached(audioInfo).then(cached => {
           dlBtn.textContent = cached ? "✓ محمّل" : "⬇️ تنزيل";
         });
       } else {
+        playBtn.classList.add("hidden");
         dlBtn.classList.add("hidden");
       }
 
@@ -2037,7 +2062,7 @@
               </div>
               <div class="dhikr-actions">
                 <button class="small-btn active" data-rq-tap="${item.id}">${done ? "✓ تمت القراءة" : `تأكيد القراءة (${c}/${item.repeat})`}</button>
-                <button class="small-btn" data-rq-audio="${item.id}">🔊 استماع</button>
+                <button class="small-btn ${playingItemId === item.id ? "active" : ""}" data-rq-audio="${item.id}">${playingItemId === item.id ? "⏹ إيقاف" : "🔊 استماع"}</button>
                 <button class="small-btn" data-rq-reset="${item.id}">↺ إعادة</button>
                 <button class="small-btn" data-rq-copy="${item.id}">📋 نسخ</button>
                 <button class="small-btn" data-rq-share="${item.id}">🖼️ مشاركة</button>
@@ -2061,7 +2086,7 @@
               </div>
               <div class="dhikr-actions">
                 <button class="small-btn active" data-rq-tap="${item.id}">${done ? "✓ اكتمل" : `عدّ (${c}/${item.repeat})`}</button>
-                <button class="small-btn" data-rq-audio="${item.id}">🔊 استماع</button>
+                ${getItemAudioSpec(item) ? `<button class="small-btn ${playingItemId === item.id ? "active" : ""}" data-rq-audio="${item.id}">${playingItemId === item.id ? "⏹ إيقاف" : "🔊 استماع"}</button>` : ""}
                 <button class="small-btn" data-rq-reset="${item.id}">↺ إعادة</button>
                 <button class="small-btn" data-rq-copy="${item.id}">📋 نسخ</button>
                 <button class="small-btn" data-rq-share="${item.id}">🖼️ مشاركة</button>
@@ -2073,6 +2098,9 @@
         wrap.innerHTML = `
           <div class="card">
             <h3 style="color:var(--primary); margin-bottom:10px;">كيفية الرقية الشرعية وضوابطها</h3>
+            <div style="margin-bottom:12px; padding:12px 14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border); font-size:0.94rem; line-height:1.85;">
+              الرقى والأذكار للعلاج والاستشفاء جائزة إذا كانت خالية من الشرك، وكانت بألفاظ مفهومة ومشروعة، مع اعتقاد أن الشفاء من الله تعالى وحده، ويُستعان بالتجربة والخبرة في هذه الأمور لحديث عوف بن مالك الأشجعي رضي الله عنه قال: كنا نرقي في الجاهلية فقلنا يا رسول الله كيف ترى في ذلك؟ فقال ﷺ: <strong>«اعْرِضُوا عَلَيَّ رُقَاكُمْ، لَا بَأْسَ بِالرُّقَى مَا لَمْ تَكُنْ فِيهِ شِرْكٌ»</strong> <span style="color:var(--text-muted);">(رواه مسلم: 2200)</span>.
+            </div>
             <ul style="padding-right:18px; display:flex; flex-direction:column; gap:8px; font-size:0.95rem;">
               <li>تُقرأ آيات القرآن الكريم والأدعية النبوية على المريض مباشرةً مع النفث الخفيف بعد القراءة.</li>
               <li>يمكن جمع الكفين والنفث فيهما ومسح ما تيسر من الجسد، كما كان النبي ﷺ يفعل عند النوم.</li>
@@ -2305,10 +2333,14 @@
     const closeDrawer = () => {
       document.getElementById("drawerBackdrop").classList.remove("open");
       document.getElementById("drawerPanel").classList.remove("open");
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
     const openDrawer = () => {
       document.getElementById("drawerBackdrop").classList.add("open");
       document.getElementById("drawerPanel").classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
     };
     document.getElementById("btnMenuOpen").addEventListener("click", openDrawer);
     document.getElementById("btnMenuClose").addEventListener("click", closeDrawer);
@@ -2643,201 +2675,408 @@
     function pad3(n) { return String(n).padStart(3, "0"); }
     function ayahKey(s, a) { return `${pad3(s)}${pad3(a)}`; }
     function ayahUrl(s, a) { return `https://everyayah.com/data/Alafasy_128kbps/${ayahKey(s, a)}.mp3`; }
+    function hisnKey(id) { return `hisn_${id}`; }
+    function hisnUrls(id) {
+      return [
+        `https://cdn.jsdelivr.net/gh/YousefAsalya/Islamic-Pro-azkar-API@main/audio/${id}.mp3`,
+        `https://www.hisnmuslim.com/audio/ar/${id}.mp3`
+      ];
+    }
 
-    function expandQuranAudioList(spec) {
+    const HISN_AUDIO_MAP = {
+      dhikr_02_sayyid_istighfar: 79,
+      dhikr_03_asbahna_mulk: 77,
+      dhikr_04_bika_asbahna: 78,
+      dhikr_05_fitrat_islam: 90,
+      dhikr_06_fatir_samawat: 85,
+      dhikr_07_afw_afiyah: 84,
+      dhikr_08_bismillah_la_yadurr: 86,
+      dhikr_09_afini_fi_badani: 82,
+      dhikr_10_ya_hayyu_ya_qayyum: 88,
+      dhikr_11_hasbiya_allah: 83,
+      dhikr_12_subhanallah_adad_khalqih: 94,
+      dhikr_13_audhu_bikalimatillah: 97,
+      dhikr_14_ilman_nafian: 95,
+      dhikr_15_tahlil_10: 92,
+      dhikr_16_tahlil_100: 93,
+      dhikr_17_tasbih_100: 91,
+      dhikr_18_istighfar_100: 96,
+      sleep_04_janbi: 102,
+      sleep_05_amutu: 105,
+      sleep_06_khalaqta: 103,
+      sleep_07_qini: 104,
+      sleep_08_tasbih: 106,
+      sleep_09_tahmid: 106,
+      sleep_10_takbir: 106,
+      sleep_11_rabb_samawat: 107,
+      sleep_12_atamana: 108,
+      sleep_13_alimalghayb: 85,
+      sleep_14_aslamtu: 111,
+      rd_02: 146,
+      rd_04: 243,
+      rd_05: 148,
+      rd_06: 97,
+      rd_07: 86,
+      rd_08: 112
+    };
+
+    const RUQYAH_QURAN_AUDIO_MAP = {
+      rq_01: [{ s: 1, a1: 1, a2: 7 }],
+      rq_02: [{ s: 2, a1: 1, a2: 5 }],
+      rq_03: [{ s: 2, a1: 60, a2: 60 }],
+      rq_04: [{ s: 2, a1: 102, a2: 102 }],
+      rq_05: [{ s: 2, a1: 165, a2: 165 }],
+      rq_06: [{ s: 2, a1: 255, a2: 255 }],
+      rq_07: [{ s: 2, a1: 285, a2: 286 }],
+      rq_08: [{ s: 6, a1: 45, a2: 45 }],
+      rq_09: [{ s: 7, a1: 54, a2: 56 }],
+      rq_10: [{ s: 7, a1: 117, a2: 122 }],
+      rq_11: [{ s: 10, a1: 79, a2: 82 }],
+      rq_12: [{ s: 17, a1: 16, a2: 16 }],
+      rq_13: [{ s: 17, a1: 82, a2: 82 }],
+      rq_14: [{ s: 20, a1: 65, a2: 70 }],
+      rq_15: [{ s: 20, a1: 105, a2: 107 }],
+      rq_16: [{ s: 25, a1: 23, a2: 23 }],
+      rq_17: [{ s: 34, a1: 10, a2: 11 }],
+      rq_18: [{ s: 34, a1: 19, a2: 19 }, { s: 34, a1: 54, a2: 54 }],
+      rq_19: [{ s: 37, a1: 1, a2: 10 }],
+      rq_20: [{ s: 41, a1: 16, a2: 16 }],
+      rq_21: [{ s: 47, a1: 22, a2: 22 }],
+      rq_22: [{ s: 50, a1: 1, a2: 5 }],
+      rq_23: [{ s: 51, a1: 1, a2: 6 }],
+      rq_24: [{ s: 59, a1: 2, a2: 3 }],
+      rq_25: [{ s: 68, a1: 51, a2: 52 }],
+      rq_26: [{ s: 76, a1: 6, a2: 6 }],
+      rq_27: [{ s: 82, a1: 1, a2: 3 }],
+      rq_28: [{ s: 86, a1: 1, a2: 17 }],
+      rq_29: [{ s: 99, a1: 1, a2: 8 }],
+      rq_30: [{ s: 112, a1: 1, a2: 4 }],
+      rq_31: [{ s: 113, a1: 1, a2: 5 }],
+      rq_32: [{ s: 114, a1: 1, a2: 6 }],
+      rd_09: [{ s: 21, a1: 87, a2: 87 }],
+      rd_10: [{ s: 21, a1: 83, a2: 83 }],
+      rd_11: [{ s: 3, a1: 173, a2: 173 }],
+      rd_12: [{ s: 40, a1: 44, a2: 44 }]
+    };
+
+    function getItemAudioSpec(item) {
+      if (!item) return null;
+      if (item.quranAudio) return { type: "quran", segs: item.quranAudio };
+      if (item.id === "dhikr_01_muawwidhat") return { type: "quran", segs: [{ s: 112, a1: 1, a2: 4 }, { s: 113, a1: 1, a2: 5 }, { s: 114, a1: 1, a2: 6 }] };
+      if (RUQYAH_QURAN_AUDIO_MAP[item.id]) return { type: "quran", segs: RUQYAH_QURAN_AUDIO_MAP[item.id] };
+      if (HISN_AUDIO_MAP[item.id]) return { type: "hisn", hisnId: HISN_AUDIO_MAP[item.id] };
+      return null;
+    }
+
+    function expandAudioTracks(spec) {
       if (!spec) return [];
-      const arr = [];
-      for (const seg of spec) {
-        for (let a = seg.a1; a <= seg.a2; a++) arr.push({ s: seg.s, a });
+      if (spec.type === "quran") {
+        const tracks = [];
+        for (const seg of spec.segs) {
+          for (let a = seg.a1; a <= seg.a2; a++) {
+            tracks.push({ key: ayahKey(seg.s, a), urls: [ayahUrl(seg.s, a)], label: "تلاوة الشيخ مشاري العفاسي" });
+          }
+        }
+        return tracks;
       }
-      return arr;
+      if (spec.type === "hisn") {
+        return [{ key: hisnKey(spec.hisnId), urls: hisnUrls(spec.hisnId), label: "قراءة صوتية للشيخ حمد الدريهم" }];
+      }
+      return [];
     }
 
-    function getQuranAudioSpec(item) {
-      if (item.quranAudio) return item.quranAudio;
-      if (item.id === "dhikr_01_muawwidhat") return [{ s: 112, a1: 1, a2: 4 }, { s: 113, a1: 1, a2: 5 }, { s: 114, a1: 1, a2: 6 }];
-      if (item.id === "dhikr_02_kursi") return [{ s: 2, a1: 255, a2: 255 }];
-      return null;
-    }
-
-    function getRuqyahQuranAudioSpec(item) {
-      if (item.id === "rq_01") return [{ s: 1, a1: 1, a2: 7 }];
-      if (item.id === "rq_02") return [{ s: 2, a1: 1, a2: 5 }];
-      if (item.id === "rq_03") return [{ s: 2, a1: 60, a2: 60 }];
-      if (item.id === "rq_04") return [{ s: 2, a1: 102, a2: 102 }];
-      if (item.id === "rq_05") return [{ s: 2, a1: 165, a2: 165 }];
-      if (item.id === "rq_06") return [{ s: 2, a1: 255, a2: 255 }];
-      if (item.id === "rq_07") return [{ s: 2, a1: 285, a2: 286 }];
-      if (item.id === "rq_08") return [{ s: 6, a1: 45, a2: 45 }];
-      if (item.id === "rq_09") return [{ s: 7, a1: 54, a2: 56 }];
-      if (item.id === "rq_10") return [{ s: 7, a1: 117, a2: 122 }];
-      if (item.id === "rq_11") return [{ s: 10, a1: 79, a2: 82 }];
-      if (item.id === "rq_12") return [{ s: 17, a1: 16, a2: 16 }];
-      if (item.id === "rq_13") return [{ s: 17, a1: 82, a2: 82 }];
-      if (item.id === "rq_14") return [{ s: 20, a1: 65, a2: 70 }];
-      if (item.id === "rq_15") return [{ s: 20, a1: 105, a2: 107 }];
-      if (item.id === "rq_16") return [{ s: 25, a1: 23, a2: 23 }];
-      if (item.id === "rq_17") return [{ s: 34, a1: 10, a2: 11 }];
-      if (item.id === "rq_18") return [{ s: 34, a1: 19, a2: 19 }, { s: 34, a1: 54, a2: 54 }];
-      if (item.id === "rq_19") return [{ s: 37, a1: 1, a2: 10 }];
-      if (item.id === "rq_20") return [{ s: 41, a1: 16, a2: 16 }];
-      if (item.id === "rq_21") return [{ s: 47, a1: 22, a2: 22 }];
-      if (item.id === "rq_22") return [{ s: 50, a1: 1, a2: 5 }];
-      if (item.id === "rq_23") return [{ s: 51, a1: 1, a2: 6 }];
-      if (item.id === "rq_24") return [{ s: 59, a1: 2, a2: 3 }];
-      if (item.id === "rq_25") return [{ s: 68, a1: 51, a2: 52 }];
-      if (item.id === "rq_26") return [{ s: 76, a1: 6, a2: 6 }];
-      if (item.id === "rq_27") return [{ s: 82, a1: 1, a2: 3 }];
-      if (item.id === "rq_28") return [{ s: 86, a1: 1, a2: 17 }];
-      if (item.id === "rq_29") return [{ s: 99, a1: 1, a2: 8 }];
-      if (item.id === "rq_30") return [{ s: 112, a1: 1, a2: 4 }];
-      if (item.id === "rq_31") return [{ s: 113, a1: 1, a2: 5 }];
-      if (item.id === "rq_32") return [{ s: 114, a1: 1, a2: 6 }];
-      if (item.id === "rd_09") return [{ s: 21, a1: 87, a2: 87 }];
-      if (item.id === "rd_10") return [{ s: 21, a1: 83, a2: 83 }];
-      if (item.id === "rd_11") return [{ s: 3, a1: 173, a2: 173 }];
-      if (item.id === "rd_12") return [{ s: 40, a1: 44, a2: 44 }];
-      return null;
-    }
-
-    async function checkAudioSpecCached(spec) {
-      const list = expandQuranAudioList(spec);
-      if (!list.length) return false;
-      const first = await getCachedAudioBlob(ayahKey(list[0].s, list[0].a));
+    async function checkAudioItemCached(spec) {
+      const tracks = expandAudioTracks(spec);
+      if (!tracks.length) return false;
+      const first = await getCachedAudioBlob(tracks[0].key);
       return !!first;
     }
 
-    let activeAudioEl = null;
-    let audioQueue = [];
-    let audioQueueIdx = 0;
+    const globalAudio = new Audio();
+    let activeObjUrl = null;
     let audioPlayToken = 0;
+    let playingItemId = null;
+    let isAutoListenAll = false;
+    let autoListenTarget = null;
+
+    function updateAudioControlsUI() {
+      const rBtn = document.getElementById("btnAutoListenReader");
+      if (rBtn) {
+        const activeR = isAutoListenAll && autoListenTarget === "reader";
+        rBtn.textContent = activeR ? "⏹ إيقاف الاستماع التلقائي" : "🎧 استماع تلقائي لجميع الأذكار بالتسلسل";
+        rBtn.classList.toggle("active", activeR);
+      }
+      const rqBtn = document.getElementById("btnAutoListenRuqyah");
+      if (rqBtn) {
+        const activeRq = isAutoListenAll && autoListenTarget === "ruqyah";
+        rqBtn.textContent = activeRq ? "⏹ إيقاف الاستماع" : "🎧 استماع متواصل";
+        rqBtn.classList.toggle("active", activeRq);
+      }
+      if (!document.getElementById("viewReader").classList.contains("hidden")) {
+        renderReader();
+      }
+      if (!document.getElementById("viewRuqyah").classList.contains("hidden")) {
+        renderRuqyah();
+      }
+    }
 
     function stopAllAudio() {
       audioPlayToken++;
-      if (activeAudioEl) {
-        try { activeAudioEl.pause(); activeAudioEl.src = ""; } catch (e) {}
-        activeAudioEl = null;
+      globalAudio.onended = null;
+      globalAudio.onerror = null;
+      try {
+        globalAudio.pause();
+        globalAudio.currentTime = 0;
+        globalAudio.removeAttribute("src");
+        globalAudio.load();
+      } catch (e) {}
+      if (activeObjUrl) {
+        try { URL.revokeObjectURL(activeObjUrl); } catch (e) {}
+        activeObjUrl = null;
       }
-      try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.stopSpeak === "function") {
-          window.AndroidBridge.stopSpeak();
-        }
-      } catch (e) {}
-      try {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      } catch (e) {}
+      playingItemId = null;
+      isAutoListenAll = false;
+      autoListenTarget = null;
       document.getElementById("audioBar").classList.add("hidden");
+      updateAudioControlsUI();
     }
 
     document.getElementById("btnAudioStop").addEventListener("click", stopAllAudio);
 
-    async function playQuranQueue(title, ayahs) {
-      stopAllAudio();
-      const myToken = audioPlayToken;
-      audioQueue = ayahs;
-      audioQueueIdx = 0;
-      const bar = document.getElementById("audioBar");
-      document.getElementById("audioBarTitle").textContent = "🔊 " + title;
-      bar.classList.remove("hidden");
-
-      async function playNext() {
-        if (myToken !== audioPlayToken) return;
-        if (audioQueueIdx >= audioQueue.length) {
-          stopAllAudio();
-          return;
-        }
-        const cur = audioQueue[audioQueueIdx];
-        document.getElementById("audioBarSub").textContent = `تلاوة الشيخ مشاري العفاسي • مقطع ${audioQueueIdx + 1} من ${audioQueue.length}`;
-        const key = ayahKey(cur.s, cur.a);
-        let srcUrl = ayahUrl(cur.s, cur.a);
-        let objUrl = null;
-        const cached = await getCachedAudioBlob(key);
-        if (cached) {
-          objUrl = URL.createObjectURL(cached);
-          srcUrl = objUrl;
-        }
-        if (myToken !== audioPlayToken) { if (objUrl) URL.revokeObjectURL(objUrl); return; }
-        activeAudioEl = new Audio(srcUrl);
-        activeAudioEl.onended = () => {
-          if (objUrl) URL.revokeObjectURL(objUrl);
-          audioQueueIdx++;
-          playNext();
-        };
-        activeAudioEl.onerror = () => {
-          if (objUrl) URL.revokeObjectURL(objUrl);
-          showToast("تعذر التشغيل: تأكد من الاتصال بالإنترنت أو قم بتنزيل التلاوة مسبقًا");
-          stopAllAudio();
-        };
-        activeAudioEl.play().catch(() => {
-          if (objUrl) URL.revokeObjectURL(objUrl);
-          showToast("تعذر تشغيل الصوت");
-          stopAllAudio();
-        });
+    async function fetchTrackWithFallback(urls) {
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u);
+          if (resp.ok) return await resp.blob();
+        } catch (e) {}
       }
-      playNext();
+      throw new Error("fetch failed");
     }
 
-    function playTextSpeech(title, text) {
+    function playSingleTrackPromise(track, subText, myToken) {
+      return new Promise(async (resolve, reject) => {
+        if (myToken !== audioPlayToken) return resolve(false);
+        document.getElementById("audioBarSub").textContent = subText;
+
+        const cached = await getCachedAudioBlob(track.key);
+        if (myToken !== audioPlayToken) return resolve(false);
+
+        if (activeObjUrl) {
+          try { URL.revokeObjectURL(activeObjUrl); } catch (e) {}
+          activeObjUrl = null;
+        }
+
+        let urlIdx = 0;
+        const startUrl = (url) => {
+          if (myToken !== audioPlayToken) return resolve(false);
+          globalAudio.onended = () => {
+            if (myToken !== audioPlayToken) return resolve(false);
+            resolve(true);
+          };
+          globalAudio.onerror = () => {
+            if (myToken !== audioPlayToken) return resolve(false);
+            if (!cached && urlIdx + 1 < track.urls.length) {
+              urlIdx++;
+              startUrl(track.urls[urlIdx]);
+            } else {
+              reject(new Error("audio error"));
+            }
+          };
+          globalAudio.src = url;
+          globalAudio.play().catch((err) => {
+            if (myToken !== audioPlayToken) return resolve(false);
+            reject(err);
+          });
+        };
+
+        if (cached) {
+          activeObjUrl = URL.createObjectURL(cached);
+          startUrl(activeObjUrl);
+        } else {
+          startUrl(track.urls[0]);
+        }
+      });
+    }
+
+    async function playAudioTracksOnce(itemId, title, tracks, myToken, subPrefix) {
+      for (let i = 0; i < tracks.length; i++) {
+        if (myToken !== audioPlayToken) return false;
+        const cur = tracks[i];
+        const sub = subPrefix
+          ? `${subPrefix} • ${cur.label}${tracks.length > 1 ? ` (${i + 1}/${tracks.length})` : ""}`
+          : (tracks.length > 1 ? `${cur.label} • مقطع ${i + 1} من ${tracks.length}` : cur.label);
+        const ok = await playSingleTrackPromise(cur, sub, myToken);
+        if (!ok || myToken !== audioPlayToken) return false;
+      }
+      return true;
+    }
+
+    async function playSingleItemAudio(itemId, title, spec) {
       stopAllAudio();
-      const clean = text.replace(/[﴿﴾۝]/g, " ").replace(/\s+/g, " ").trim();
+      const tracks = expandAudioTracks(spec);
+      if (!tracks.length) return;
+      const myToken = audioPlayToken;
+      playingItemId = itemId;
+      isAutoListenAll = false;
+      autoListenTarget = null;
       document.getElementById("audioBarTitle").textContent = "🔊 " + title;
-      document.getElementById("audioBarSub").textContent = "قراءة صوتية دون إنترنت";
+      document.getElementById("audioBar").classList.remove("hidden");
+      updateAudioControlsUI();
+      try {
+        await playAudioTracksOnce(itemId, title, tracks, myToken, "");
+        if (myToken === audioPlayToken) stopAllAudio();
+      } catch (e) {
+        if (myToken === audioPlayToken) {
+          showToast("تعذر التشغيل: تأكد من الاتصال بالإنترنت أو قم بتنزيل الصوت مسبقًا");
+          stopAllAudio();
+        }
+      }
+    }
+
+    async function startReaderAutoListen() {
+      if (isAutoListenAll && autoListenTarget === "reader") {
+        stopAllAudio();
+        return;
+      }
+      stopAllAudio();
+      const items = getItemsForSection(activeSection);
+      if (!items.length) return;
+      const myToken = audioPlayToken;
+      isAutoListenAll = true;
+      autoListenTarget = "reader";
+      document.getElementById("audioBar").classList.remove("hidden");
+
+      let idx = state.lastIndex[activeSection] || 0;
+      if (idx >= items.length) idx = 0;
+
+      try {
+        while (idx < items.length && myToken === audioPlayToken) {
+          state.lastIndex[activeSection] = idx;
+          const cur = items[idx];
+          const spec = getItemAudioSpec(cur);
+          if (!spec) {
+            idx++;
+            continue;
+          }
+          const tracks = expandAudioTracks(spec);
+          const counts = getCountsMap(activeSection);
+          let c = counts[cur.id] || 0;
+          if (c >= cur.repeatCount) c = 0;
+
+          playingItemId = cur.id;
+          saveState();
+          updateAudioControlsUI();
+
+          while (c < cur.repeatCount && myToken === audioPlayToken) {
+            document.getElementById("audioBarTitle").textContent = `🎧 ${cur.title}`;
+            const subPrefix = `تكرار ${c + 1} من ${cur.repeatCount}`;
+            const ok = await playAudioTracksOnce(cur.id, cur.title, tracks, myToken, subPrefix);
+            if (!ok || myToken !== audioPlayToken) return;
+            c++;
+            counts[cur.id] = c;
+            saveState();
+            if (!document.getElementById("viewReader").classList.contains("hidden")) {
+              renderReader();
+            }
+          }
+          recordCompletionHistory(activeSection);
+          idx++;
+        }
+        if (myToken === audioPlayToken) {
+          stopAllAudio();
+          showToast("تم إكمال الاستماع لجميع الأذكار ✓");
+        }
+      } catch (e) {
+        if (myToken === audioPlayToken) {
+          showToast("تعذر التشغيل: تأكد من الاتصال بالإنترنت أو قم بتنزيل الصوت مسبقًا");
+          stopAllAudio();
+        }
+      }
+    }
+
+    async function startRuqyahAutoListen() {
+      if (isAutoListenAll && autoListenTarget === "ruqyah") {
+        stopAllAudio();
+        return;
+      }
+      stopAllAudio();
+      const list = activeRuqyahTab === "duas" ? RUQYAH_DUAS : RUQYAH_QURAN;
+      const myToken = audioPlayToken;
+      isAutoListenAll = true;
+      autoListenTarget = "ruqyah";
       document.getElementById("audioBar").classList.remove("hidden");
 
       try {
-        if (window.AndroidBridge && typeof window.AndroidBridge.speakArabic === "function") {
-          window.AndroidBridge.speakArabic(clean);
-          return;
-        }
-      } catch (e) {}
+        for (const item of list) {
+          if (myToken !== audioPlayToken) return;
+          const spec = getItemAudioSpec(item);
+          if (!spec) continue;
+          const tracks = expandAudioTracks(spec);
+          const title = item.surah ? `${item.surah} (${item.ayahs})` : item.title;
+          let c = ruqyahCounts[item.id] || 0;
+          if (c >= item.repeat) c = 0;
+          playingItemId = item.id;
+          updateAudioControlsUI();
 
-      if ("speechSynthesis" in window) {
-        const utt = new SpeechSynthesisUtterance(clean);
-        utt.lang = "ar-SA";
-        utt.rate = 0.92;
-        utt.onend = () => stopAllAudio();
-        utt.onerror = () => stopAllAudio();
-        window.speechSynthesis.speak(utt);
-      } else {
-        showToast("القراءة الصوتية متاحة داخل تطبيق الأندرويد");
-        stopAllAudio();
+          while (c < item.repeat && myToken === audioPlayToken) {
+            document.getElementById("audioBarTitle").textContent = `🎧 ${title}`;
+            const subPrefix = item.repeat > 1 ? `تكرار ${c + 1} من ${item.repeat}` : "";
+            const ok = await playAudioTracksOnce(item.id, title, tracks, myToken, subPrefix);
+            if (!ok || myToken !== audioPlayToken) return;
+            c++;
+            ruqyahCounts[item.id] = c;
+            if (!document.getElementById("viewRuqyah").classList.contains("hidden")) {
+              renderRuqyah();
+            }
+          }
+        }
+        if (myToken === audioPlayToken) {
+          stopAllAudio();
+          showToast("تم إكمال الاستماع للرقية الشرعية ✓");
+        }
+      } catch (e) {
+        if (myToken === audioPlayToken) {
+          showToast("تعذر التشغيل: تأكد من الاتصال بالإنترنت أو قم بتنزيل الصوت مسبقًا");
+          stopAllAudio();
+        }
       }
     }
 
-    async function downloadQuranSpec(spec, labelEl) {
-      const list = expandQuranAudioList(spec);
+    document.getElementById("btnAutoListenReader").addEventListener("click", startReaderAutoListen);
+    document.getElementById("btnAutoListenRuqyah").addEventListener("click", startRuqyahAutoListen);
+
+    async function downloadAudioTracks(tracks, labelEl) {
       let done = 0;
-      for (const item of list) {
-        const key = ayahKey(item.s, item.a);
-        const exists = await getCachedAudioBlob(key);
+      for (const tr of tracks) {
+        const exists = await getCachedAudioBlob(tr.key);
         if (!exists) {
-          const resp = await fetch(ayahUrl(item.s, item.a));
-          if (!resp.ok) throw new Error("fetch failed");
-          const blob = await resp.blob();
-          await putCachedAudioBlob(key, blob);
+          const blob = await fetchTrackWithFallback(tr.urls);
+          await putCachedAudioBlob(tr.key, blob);
         }
         done++;
-        if (labelEl) labelEl.textContent = `جاري التنزيل (${done}/${list.length})...`;
+        if (labelEl) labelEl.textContent = `جاري التنزيل (${done}/${tracks.length})...`;
       }
       refreshAudioCacheStatus();
     }
 
     function playDhikrAudio(dhikr) {
-      const spec = getQuranAudioSpec(dhikr);
-      if (spec) {
-        playQuranQueue(dhikr.title, expandQuranAudioList(spec));
-      } else {
-        playTextSpeech(dhikr.title, getItemText(dhikr, activeSection));
+      if (playingItemId === dhikr.id && !isAutoListenAll) {
+        stopAllAudio();
+        return;
       }
+      const spec = getItemAudioSpec(dhikr);
+      if (spec) playSingleItemAudio(dhikr.id, dhikr.title, spec);
     }
 
     function playRuqyahItemAudio(item) {
-      const spec = getRuqyahQuranAudioSpec(item);
+      if (playingItemId === item.id && !isAutoListenAll) {
+        stopAllAudio();
+        return;
+      }
+      const spec = getItemAudioSpec(item);
       if (spec) {
         const title = item.surah ? `${item.surah} (${item.ayahs})` : item.title;
-        playQuranQueue(title, expandQuranAudioList(spec));
-      } else {
-        playTextSpeech(item.title, item.text);
+        playSingleItemAudio(item.id, title, spec);
       }
     }
 
@@ -2850,13 +3089,13 @@
     document.getElementById("btnDownloadAudioSingle").addEventListener("click", async () => {
       const items = getItemsForSection(activeSection);
       const cur = items[state.lastIndex[activeSection] || 0];
-      const spec = cur ? getQuranAudioSpec(cur) : null;
+      const spec = cur ? getItemAudioSpec(cur) : null;
       if (!spec) return;
       const btn = document.getElementById("btnDownloadAudioSingle");
       try {
-        await downloadQuranSpec(spec, btn);
+        await downloadAudioTracks(expandAudioTracks(spec), btn);
         btn.textContent = "✓ محمّل";
-        showToast("تم تنزيل التلاوة للعمل دون إنترنت ✓");
+        showToast("تم تنزيل الصوت للعمل دون إنترنت ✓");
       } catch (e) {
         btn.textContent = "⬇️ تنزيل";
         showToast("تحتاج إلى إنترنت لإتمام التنزيل");
@@ -2864,37 +3103,30 @@
     });
 
     async function downloadAllRuqyahAndAdhkarAudio(triggerBtn) {
-      const allSpecs = [];
-      for (const rq of RUQYAH_QURAN) {
-        const s = getRuqyahQuranAudioSpec(rq);
-        if (s) allSpecs.push(...s);
-      }
-      for (const d of ADHKAR_DB) {
-        const s = getQuranAudioSpec(d);
-        if (s) allSpecs.push(...s);
-      }
       const uniqueMap = new Map();
-      for (const item of expandQuranAudioList(allSpecs)) {
-        uniqueMap.set(ayahKey(item.s, item.a), item);
+      for (const item of [...RUQYAH_QURAN, ...RUQYAH_DUAS, ...ADHKAR_DB]) {
+        const spec = getItemAudioSpec(item);
+        if (!spec) continue;
+        for (const tr of expandAudioTracks(spec)) {
+          uniqueMap.set(tr.key, tr);
+        }
       }
       const list = Array.from(uniqueMap.values());
       let done = 0;
       const origText = triggerBtn.textContent;
       triggerBtn.disabled = true;
       try {
-        for (const item of list) {
-          const key = ayahKey(item.s, item.a);
-          if (!(await getCachedAudioBlob(key))) {
-            const resp = await fetch(ayahUrl(item.s, item.a));
-            if (!resp.ok) throw new Error("net");
-            await putCachedAudioBlob(key, await resp.blob());
+        for (const tr of list) {
+          if (!(await getCachedAudioBlob(tr.key))) {
+            const blob = await fetchTrackWithFallback(tr.urls);
+            await putCachedAudioBlob(tr.key, blob);
           }
           done++;
           triggerBtn.textContent = `جاري التنزيل ${done}/${list.length}...`;
         }
         refreshAudioCacheStatus();
         triggerBtn.textContent = "✓ تم التنزيل دون إنترنت";
-        showToast("تم تنزيل جميع التلاوات للعمل دون إنترنت ✓");
+        showToast("تم تنزيل جميع التلاوات والأذكار للعمل دون إنترنت ✓");
       } catch (e) {
         triggerBtn.textContent = origText;
         showToast("تعذر التنزيل — تأكد من اتصال الإنترنت");
@@ -3102,6 +3334,26 @@
         renderPrayerView();
         updateHomeNextPrayer();
       }
+    });
+
+    function detectMethodForCoords(lat, lng, cityKey) {
+      if (["makkah", "madinah", "riyadh", "jeddah"].includes(cityKey)) return "Makkah";
+      if (cityKey === "cairo") return "Egypt";
+      if (lng < -50 && lat > 15) return "ISNA";
+      if (lat >= 22 && lat <= 31.7 && lng >= 24.7 && lng <= 36.9) return "Egypt";
+      if (lat >= 6 && lat <= 37 && lng >= 60 && lng <= 92) return "Karachi";
+      if (lat >= 16.5 && lat <= 32.2 && lng >= 34.5 && lng <= 55.7 && !["tarim", "sayun", "mukalla", "sanaa", "aden", "taiz", "hodeidah", "ibb", "doha", "kuwait", "dubai", "muscat"].includes(cityKey)) return "Makkah";
+      return "MWL";
+    }
+
+    document.getElementById("btnAutoPrayerMethod").addEventListener("click", () => {
+      const m = detectMethodForCoords(state.prayer.lat, state.prayer.lng, state.prayer.cityKey);
+      state.prayer.method = m;
+      saveState();
+      renderPrayerView();
+      updateHomeNextPrayer();
+      const label = (getPrayerMethods()[m] || getPrayerMethods().MWL).name;
+      showToast(`تم اختيار طريقة: ${label} ✓`);
     });
 
     document.getElementById("prayerMethodSelect").addEventListener("change", (e) => {
