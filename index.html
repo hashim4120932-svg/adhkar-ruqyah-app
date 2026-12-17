@@ -807,6 +807,103 @@
       line-height: 1.75;
       color: var(--text);
     }
+
+    /* Tap-to-count subtle pulse & swipe hint */
+    #singleCard {
+      cursor: pointer;
+      user-select: text;
+      -webkit-tap-highlight-color: rgba(15, 61, 46, 0.08);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: -4px 0 10px;
+    }
+    .reader-tools-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn-reset-all {
+      flex: 0 0 auto;
+      padding: 9px 11px;
+      color: #B43737;
+      border-color: rgba(180, 55, 55, 0.35);
+    }
+
+    /* Personal Notes View */
+    .notes-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .notes-search {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .note-card.pinned {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(201,162,77,0.08) 0%, var(--surface) 60%);
+    }
+    .note-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .note-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .note-body {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 8px;
+    }
+    .note-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .note-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-editor-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -836,6 +933,7 @@
       <button class="drawer-item" data-nav="sleep">🌌 أذكار النوم</button>
       <button class="drawer-item" data-nav="ruqyah">🛡️ الرقية الشرعية الشاملة</button>
       <button class="drawer-item" data-nav="duas">🤲 الأدعية القرآنية والنبوية</button>
+      <button class="drawer-item" data-nav="notes">📝 مفكرتي وأدعيتي الخاصة</button>
       <button class="drawer-item" id="drawerWhatsNewBtn">✨ ما الجديد والتحديثات<span id="whatsNewDotDrawer" class="new-dot hidden"></span></button>
       <button class="drawer-item" data-nav="prayer">🕌 مواقيت الصلوات</button>
       <button class="drawer-item" data-nav="shared">📿 الأذكار المشتركة</button>
@@ -851,7 +949,7 @@
     <!-- HOME VIEW -->
     <main id="viewHome">
       <div id="updateBanner" class="update-banner hidden" role="status">
-        <span>✨ تحديث جديد (<span id="updateBannerVer">1.4</span>): اكتشف أحدث المزايا</span>
+        <span>✨ تحديث جديد (<span id="updateBannerVer">1.5</span>): اكتشف أحدث المزايا</span>
         <div class="update-banner-actions">
           <button type="button" class="update-banner-btn" id="btnBannerWhatsNew">ما الجديد</button>
           <button type="button" class="update-banner-close" id="btnBannerDismiss" aria-label="إغلاق التنبيه">✕</button>
@@ -942,6 +1040,7 @@
         <button class="quick-btn" id="openDateCalcBtn"><span class="ico">📅</span><span>التاريخ والعمر</span></button>
         <button class="quick-btn" id="openSearchBtnHome"><span class="ico">🔍</span><span>البحث</span></button>
         <button class="quick-btn" id="openSettingsBtnHome"><span class="ico">⚙️</span><span>الإعدادات</span></button>
+        <button class="quick-btn" id="openNotesBtnHome"><span class="ico">📝</span><span>مفكرتي</span></button>
         <button class="quick-btn" id="openWhatsNewBtnHome"><span class="ico">✨</span><span>ما الجديد<span id="whatsNewDotHome" class="new-dot hidden"></span></span></button>
         <button class="quick-btn" id="openAboutBtnHome"><span class="ico">ℹ️</span><span>حول البرنامج</span></button>
       </section>
@@ -960,12 +1059,14 @@
       <div class="progress-track" style="margin-bottom:10px;">
         <div class="progress-fill" id="readerProgressBar" style="width:0%"></div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <button class="small-btn" id="btnAutoListenReader" style="width:100%; justify-content:center; padding:9px 12px;">🎧 استماع تلقائي لجميع الأذكار بالتسلسل</button>
+      <div class="reader-tools-row">
+        <button class="small-btn" id="btnAutoListenReader" style="flex:1; justify-content:center; padding:9px 10px;">🎧 استماع تلقائي لجميع الأذكار بالتسلسل</button>
+        <button class="small-btn btn-reset-all" id="btnResetAllCounts" title="تصفير جميع أعداد الأذكار">🔄 تصفير الكل</button>
       </div>
 
       <!-- Single Card Mode -->
       <div id="singleModeContainer">
+        <div class="swipe-hint">↔️ اسحب يمينًا أو يسارًا للتنقل • اضغط على نص الذكر للعدّ مع الاهتزاز</div>
         <div class="dhikr-card" id="singleCard">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <span class="pill accent" id="singleIndexBadge">1 من 17</span>
@@ -1334,6 +1435,26 @@
       <div id="duasListContainer"></div>
     </section>
 
+    <!-- PERSONAL NOTES VIEW -->
+    <section id="viewNotes" class="hidden">
+      <div class="reader-header">
+        <button class="small-btn" id="notesBackBtn">→ الرئيسية</button>
+        <strong>مفكرتي وأدعيتي الخاصة</strong>
+        <span></span>
+      </div>
+      <div style="font-size:0.84rem; color:var(--text-muted); background:var(--surface); border:1px solid var(--border); padding:9px 12px; border-radius:12px; margin-bottom:10px; line-height:1.6;">
+        دوّن أدعيتك الخاصة، وأسماء من تدعو لهم، والفوائد القرآنية وملاحظاتك — تُحفظ على هاتفك دون إنترنت مع إمكانية النسخ الاحتياطي والاستيراد.
+      </div>
+      <div class="notes-toolbar">
+        <button type="button" class="small-btn" id="btnAddNote" style="flex:1; justify-content:center; background:var(--primary); color:#fff; border-color:var(--primary); padding:10px;">➕ ملاحظة جديدة</button>
+        <button type="button" class="small-btn" id="btnExportNotes">💾 نسخ احتياطي</button>
+        <button type="button" class="small-btn" id="btnImportNotes">📂 استيراد</button>
+        <input type="file" id="notesImportInput" accept=".json,application/json" class="hidden" />
+      </div>
+      <input type="search" id="notesSearchInput" class="notes-search" placeholder="🔍 ابحث في ملاحظاتك..." />
+      <div id="notesListContainer"></div>
+    </section>
+
     <!-- Floating Audio Player Bar -->
     <div id="audioBar" class="audio-bar hidden">
       <div style="min-width:0; flex:1;">
@@ -1352,7 +1473,7 @@
       </div>
       <div style="width:56px; height:56px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:var(--accent); display:grid; place-items:center; font-size:26px;">۞</div>
       <h3 style="font-size:1.25rem; margin-bottom:4px;">أذكار الصباح والمساء والرقية الشرعية</h3>
-      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.4 • يعمل دون إنترنت</div>
+      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.5 • يعمل دون إنترنت</div>
       <p style="font-size:0.94rem; color:var(--text); margin-bottom:14px; line-height:1.8;">
         تطبيق إسلامي شامل يجمع أذكار الصباح والمساء وأذكار النوم الثابتة في الكتاب والسنة الصحيحة، والرقية الشرعية الشاملة المرتبة بترتيب المصحف الشريف مع الأدعية النبوية، بالإضافة إلى مواقيت الصلوات الدقيقة حسب المنطقة ومحوّل التاريخ الهجري والميلادي وحساب العمر، مع توثيق المصادر ودرجات الأحاديث والاستماع الصوتي ومشاركة البطاقات.
       </p>
@@ -1393,12 +1514,45 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- CONFIRM ACTION MODAL -->
+  <div id="confirmActionModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="text-align:center;">
+      <p id="confirmActionText" style="margin:0 0 14px; font-size:0.98rem; line-height:1.7;"></p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="small-btn" id="btnConfirmActionYes" style="flex:1; justify-content:center; background:#B43737; color:#fff; border-color:#B43737; padding:10px;">تأكيد</button>
+        <button type="button" class="small-btn" id="btnConfirmActionNo" style="flex:1; justify-content:center; padding:10px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE EDITOR MODAL -->
+  <div id="noteEditorModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-height:88vh; overflow-y:auto;">
+      <h3 id="noteEditorHeading" style="margin:0 0 10px;">ملاحظة جديدة</h3>
+      <input type="text" id="noteTitleInput" class="note-editor-field" placeholder="العنوان (اختياري)" />
+      <select id="noteCatSelect" class="note-editor-field">
+        <option value="دعاء خاص">🤲 دعاء خاص</option>
+        <option value="فائدة قرآنية">📖 فائدة قرآنية</option>
+        <option value="ملاحظة عامة">📝 ملاحظة عامة</option>
+      </select>
+      <textarea id="noteBodyInput" class="note-editor-field" rows="6" placeholder="اكتب ملاحظتك أو دعاءك هنا..."></textarea>
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.9rem; margin-bottom:12px;">
+        <input type="checkbox" id="notePinInput" />
+        <span>تثبيت في أعلى المفكرة</span>
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="small-btn" id="btnSaveNote" style="flex:1; justify-content:center; background:var(--primary); color:#fff; border-color:var(--primary); padding:10px;">حفظ ✓</button>
+        <button type="button" class="small-btn" id="btnCancelNote" style="padding:10px 14px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <!-- WHAT'S NEW MODAL -->
-  <div id="whatsNewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
-    <div class="modal-card" style="max-height:82vh; overflow-y:auto;">
+  <div id="whatsNewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal-box" style="max-height:85vh; overflow-y:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <h3 id="whatsNewTitle" style="margin:0;">✨ ما الجديد في التطبيق</h3>
-        <span class="pill accent">الإصدار 1.4</span>
+        <span class="pill accent">الإصدار 1.5</span>
       </div>
       <div id="whatsNewBody"></div>
       <button type="button" class="small-btn" id="btnCloseWhatsNew" style="width:100%; justify-content:center; background:var(--primary); color:#fff; border-color:var(--primary); padding:10px; margin-top:6px;">تم الاطلاع ✓</button>
@@ -1871,7 +2025,7 @@
     }
 
     function switchView(viewId) {
-      ["viewHome", "viewReader", "viewSearch", "viewStats", "viewSettings", "viewRuqyah", "viewDateCalc", "viewPrayer", "viewDuas"].forEach(id => {
+      ["viewHome", "viewReader", "viewSearch", "viewStats", "viewSettings", "viewRuqyah", "viewDateCalc", "viewPrayer", "viewDuas", "viewNotes"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
     }
@@ -2660,6 +2814,7 @@
       else if (nav === "ruqyah") openRuqyah();
       else if (nav === "prayer") openPrayerView();
       else if (nav === "duas") openDuasView();
+      else if (nav === "notes") openNotesView();
       else if (nav === "search") { switchView("viewSearch"); renderSearch(document.getElementById("searchInput").value); }
       else if (nav === "datecalc") openDateCalc();
       else if (nav === "stats") { renderStats(); switchView("viewStats"); }
@@ -4362,13 +4517,24 @@
     updateQiblaStatic();
 
     /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.5.0";
     const SEEN_VERSION_KEY = "adhkar_last_seen_version";
 
     const APP_CHANGELOG = [
       {
-        version: "1.4.0",
+        version: "1.5.0",
         label: "أحدث إصدار",
+        date: "ديسمبر 2026",
+        items: [
+          "إضافة «مفكرتي وأدعيتي الخاصة»: إضافة وتعديل وحذف وتثبيت، بحث، نسخ ومشاركة، وتصدير واستيراد نسخة احتياطية.",
+          "إضافة السحب يمينًا ويسارًا داخل شاشة الأذكار للتنقل بسهولة بين الذكر السابق واللاحق.",
+          "إمكانية العدّ مع الاهتزاز بالضغط على أي مكان داخل نص الذكر وليس على زر العدّ الأخضر فقط.",
+          "إضافة زر «تصفير الكل» في شريط الأذكار لإعادة تصفير جميع الأعداد بسهولة مع رسالة تأكيد."
+        ]
+      },
+      {
+        version: "1.4.0",
+        label: "إصدار سابق",
         date: "ديسمبر 2026",
         items: [
           "إضافة زر «ما الجديد» في الشاشة الرئيسية والقائمة الجانبية لعرض سجل التحديثات.",
@@ -4456,6 +4622,317 @@
     });
 
     syncUpdateIndicators();
+
+    /* ===================== SWIPE, TAP-CARD & RESET ALL ===================== */
+    const singleCardEl = document.getElementById("singleCard");
+    if (singleCardEl) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let swipedRecently = false;
+
+      singleCardEl.addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        swipedRecently = false;
+      }, { passive: true });
+
+      singleCardEl.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        // Horizontal swipe only (ignore vertical scrolling)
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          swipedRecently = true;
+          if (dx > 0) {
+            // In RTL, swipe right -> next dhikr
+            document.getElementById("btnNextDhikr")?.click();
+          } else {
+            // Swipe left -> previous dhikr
+            document.getElementById("btnPrevDhikr")?.click();
+          }
+          setTimeout(() => { swipedRecently = false; }, 220);
+        }
+      }, { passive: true });
+
+      // Tap anywhere on the card (excluding buttons/inputs/links or text selection) to count with vibration
+      singleCardEl.addEventListener("click", (e) => {
+        if (swipedRecently) return;
+        if (e.target.closest("button, a, input, select, textarea, label, #btnTapCounter")) return;
+        const sel = window.getSelection ? window.getSelection().toString() : "";
+        if (sel && sel.trim().length > 0) return;
+        const tapBtn = document.getElementById("btnTapCounter");
+        if (tapBtn) {
+          tapBtn.click();
+          if (state.vibration && navigator.vibrate) navigator.vibrate(22);
+        }
+      });
+    }
+
+    let pendingConfirmCb = null;
+    function askConfirm(message, onYes) {
+      pendingConfirmCb = onYes;
+      const t = document.getElementById("confirmActionText");
+      if (t) t.textContent = message;
+      document.getElementById("confirmActionModal")?.classList.add("open");
+    }
+    document.getElementById("btnConfirmActionYes")?.addEventListener("click", () => {
+      document.getElementById("confirmActionModal")?.classList.remove("open");
+      const cb = pendingConfirmCb;
+      pendingConfirmCb = null;
+      if (typeof cb === "function") cb();
+    });
+    document.getElementById("btnConfirmActionNo")?.addEventListener("click", () => {
+      pendingConfirmCb = null;
+      document.getElementById("confirmActionModal")?.classList.remove("open");
+    });
+    document.getElementById("confirmActionModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "confirmActionModal") {
+        pendingConfirmCb = null;
+        document.getElementById("confirmActionModal")?.classList.remove("open");
+      }
+    });
+
+    document.getElementById("btnResetAllCounts")?.addEventListener("click", () => {
+      askConfirm("هل تريد تصفير جميع أعداد أذكار الصباح والمساء والنوم لليوم؟", () => {
+        state.morningCounts = {};
+        state.eveningCounts = {};
+        state.sleepCounts = {};
+        saveState();
+        renderReader();
+        renderHome();
+        showToast("تم تصفير جميع الأعداد ✓");
+      });
+    });
+
+    /* ===================== PERSONAL NOTES (مفكرتي وأدعيتي الخاصة) ===================== */
+    const NOTES_STORAGE_KEY = "adhkar_my_notes_v1";
+    let editingNoteId = null;
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes(notes) {
+      try {
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+      } catch {}
+    }
+
+    function openNotesView() {
+      switchView("viewNotes");
+      renderNotesList();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openNoteEditor(note) {
+      editingNoteId = note ? note.id : null;
+      document.getElementById("noteEditorHeading").textContent = note ? "تعديل الملاحظة" : "ملاحظة جديدة";
+      document.getElementById("noteTitleInput").value = note ? (note.title || "") : "";
+      document.getElementById("noteCatSelect").value = note ? (note.cat || "دعاء خاص") : "دعاء خاص";
+      document.getElementById("noteBodyInput").value = note ? (note.body || "") : "";
+      document.getElementById("notePinInput").checked = note ? !!note.pinned : false;
+      document.getElementById("noteEditorModal").classList.add("open");
+    }
+
+    function closeNoteEditor() {
+      document.getElementById("noteEditorModal")?.classList.remove("open");
+      editingNoteId = null;
+    }
+
+    function formatNoteDate(ts) {
+      try {
+        return new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ts));
+      } catch {
+        return "";
+      }
+    }
+
+    function renderNotesList() {
+      const container = document.getElementById("notesListContainer");
+      if (!container) return;
+      const q = (document.getElementById("notesSearchInput")?.value || "").trim().toLowerCase();
+      let notes = loadNotes();
+      notes.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (q) {
+        notes = notes.filter(n =>
+          (n.title || "").toLowerCase().includes(q) ||
+          (n.body || "").toLowerCase().includes(q) ||
+          (n.cat || "").toLowerCase().includes(q)
+        );
+      }
+      if (notes.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); padding:26px 14px;">لا توجد ملاحظات بعد.<br>اضغط على <strong>«➕ ملاحظة جديدة»</strong> لتدوين أدعيتك أو فوائدك.</div>`;
+        return;
+      }
+      container.innerHTML = notes.map(n => `
+        <article class="note-card${n.pinned ? " pinned" : ""}">
+          <div class="note-card-head">
+            <span class="note-title">${n.pinned ? "📌 " : ""}${n.title ? escapeHtmlNote(n.title) : "ملاحظة بدون عنوان"}</span>
+            <span class="pill accent">${escapeHtmlNote(n.cat || "ملاحظة عامة")}</span>
+          </div>
+          <div class="note-body">${escapeHtmlNote(n.body || "")}</div>
+          <div class="note-meta">آخر تعديل: ${formatNoteDate(n.updatedAt || n.createdAt || Date.now())}</div>
+          <div class="note-actions">
+            <button type="button" class="small-btn" data-note-copy="${n.id}">📋 نسخ</button>
+            <button type="button" class="small-btn" data-note-share="${n.id}">📤 إرسال</button>
+            <button type="button" class="small-btn" data-note-edit="${n.id}">✏️ تعديل</button>
+            <button type="button" class="small-btn" data-note-pin="${n.id}">${n.pinned ? "إلغاء التثبيت" : "📌 تثبيت"}</button>
+            <button type="button" class="small-btn" data-note-del="${n.id}" style="color:#B43737;">🗑️ حذف</button>
+          </div>
+        </article>
+      `).join("");
+
+      container.querySelectorAll("[data-note-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const n = loadNotes().find(x => x.id === btn.getAttribute("data-note-copy"));
+          if (!n) return;
+          const txt = (n.title ? n.title + "\n\n" : "") + (n.body || "");
+          navigator.clipboard?.writeText(txt).then(() => showToast("تم نسخ الملاحظة ✓")).catch(() => showToast("تعذر النسخ"));
+        });
+      });
+
+      container.querySelectorAll("[data-note-share]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const n = loadNotes().find(x => x.id === btn.getAttribute("data-note-share"));
+          if (!n) return;
+          const txt = (n.title ? n.title + "\n\n" : "") + (n.body || "");
+          if (navigator.share) {
+            try { await navigator.share({ title: n.title || "ملاحظة", text: txt }); return; } catch {}
+          }
+          navigator.clipboard?.writeText(txt).then(() => showToast("تم النسخ للمشاركة ✓")).catch(() => {});
+        });
+      });
+
+      container.querySelectorAll("[data-note-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const n = loadNotes().find(x => x.id === btn.getAttribute("data-note-edit"));
+          if (n) openNoteEditor(n);
+        });
+      });
+
+      container.querySelectorAll("[data-note-pin]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const notes = loadNotes();
+          const n = notes.find(x => x.id === btn.getAttribute("data-note-pin"));
+          if (!n) return;
+          n.pinned = !n.pinned;
+          saveNotes(notes);
+          renderNotesList();
+        });
+      });
+
+      container.querySelectorAll("[data-note-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-note-del");
+          askConfirm("هل تريد حذف هذه الملاحظة؟", () => {
+            saveNotes(loadNotes().filter(x => x.id !== id));
+            renderNotesList();
+            showToast("تم حذف الملاحظة");
+          });
+        });
+      });
+    }
+
+    function escapeHtmlNote(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("openNotesBtnHome")?.addEventListener("click", openNotesView);
+    document.getElementById("notesBackBtn")?.addEventListener("click", () => { switchView("viewHome"); renderHome(); });
+    document.getElementById("btnAddNote")?.addEventListener("click", () => openNoteEditor(null));
+    document.getElementById("btnCancelNote")?.addEventListener("click", closeNoteEditor);
+    document.getElementById("notesSearchInput")?.addEventListener("input", renderNotesList);
+    document.getElementById("noteEditorModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "noteEditorModal") closeNoteEditor();
+    });
+
+    document.getElementById("btnSaveNote")?.addEventListener("click", () => {
+      const title = document.getElementById("noteTitleInput").value.trim();
+      const cat = document.getElementById("noteCatSelect").value;
+      const body = document.getElementById("noteBodyInput").value.trim();
+      const pinned = document.getElementById("notePinInput").checked;
+      if (!title && !body) {
+        showToast("اكتب عنوانًا أو نصًا للملاحظة أولًا");
+        return;
+      }
+      const notes = loadNotes();
+      const now = Date.now();
+      if (editingNoteId) {
+        const idx = notes.findIndex(x => x.id === editingNoteId);
+        if (idx !== -1) {
+          notes[idx] = { ...notes[idx], title, cat, body, pinned, updatedAt: now };
+        }
+      } else {
+        notes.unshift({ id: "n_" + now + "_" + Math.floor(Math.random() * 1000), title, cat, body, pinned, createdAt: now, updatedAt: now });
+      }
+      saveNotes(notes);
+      closeNoteEditor();
+      renderNotesList();
+      showToast("تم حفظ الملاحظة ✓");
+    });
+
+    document.getElementById("btnExportNotes")?.addEventListener("click", () => {
+      const notes = loadNotes();
+      if (notes.length === 0) {
+        showToast("لا توجد ملاحظات لتصديرها");
+        return;
+      }
+      const payload = JSON.stringify({ app: "adhkar-notes", version: "1.5.0", exportedAt: new Date().toISOString(), notes }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `adhkar_notes_backup_${todayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("تم تنزيل النسخة الاحتياطية للملاحظات ✓");
+    });
+
+    document.getElementById("btnImportNotes")?.addEventListener("click", () => {
+      document.getElementById("notesImportInput")?.click();
+    });
+
+    document.getElementById("notesImportInput")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.notes) ? parsed.notes : null);
+          if (!incoming) throw new Error("invalid");
+          const current = loadNotes();
+          const ids = new Set(current.map(n => n.id));
+          let added = 0;
+          incoming.forEach(n => {
+            if (n && (n.title || n.body)) {
+              const nid = n.id && !ids.has(n.id) ? n.id : ("n_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
+              if (!ids.has(n.id)) {
+                current.push({ id: nid, title: String(n.title || ""), cat: String(n.cat || "ملاحظة عامة"), body: String(n.body || ""), pinned: !!n.pinned, createdAt: n.createdAt || Date.now(), updatedAt: n.updatedAt || Date.now() });
+                ids.add(nid);
+                added++;
+              }
+            }
+          });
+          saveNotes(current);
+          renderNotesList();
+          showToast(`تم استيراد ${added} ملاحظة بنجاح ✓`);
+        } catch {
+          showToast("ملف النسخة الاحتياطية غير صالح");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
   </script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
