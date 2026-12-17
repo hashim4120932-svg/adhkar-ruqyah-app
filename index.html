@@ -731,6 +731,82 @@
       color: var(--success);
       font-weight: 700;
     }
+
+    /* Update Notification Banner & What's New */
+    .update-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #C9A24D 0%, #B38A35 100%);
+      color: #0F261C;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(201, 162, 77, 0.28);
+    }
+    .update-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .update-banner-btn {
+      border: none;
+      background: #0F3D2E;
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .update-banner-close {
+      border: none;
+      background: rgba(15, 38, 28, 0.14);
+      color: #0F261C;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .new-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D93838;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .changelog-ver {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .changelog-ver-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .changelog-list {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -760,6 +836,7 @@
       <button class="drawer-item" data-nav="sleep">🌌 أذكار النوم</button>
       <button class="drawer-item" data-nav="ruqyah">🛡️ الرقية الشرعية الشاملة</button>
       <button class="drawer-item" data-nav="duas">🤲 الأدعية القرآنية والنبوية</button>
+      <button class="drawer-item" id="drawerWhatsNewBtn">✨ ما الجديد والتحديثات<span id="whatsNewDotDrawer" class="new-dot hidden"></span></button>
       <button class="drawer-item" data-nav="prayer">🕌 مواقيت الصلوات</button>
       <button class="drawer-item" data-nav="shared">📿 الأذكار المشتركة</button>
       <button class="drawer-item" data-nav="favorites">❤️ الأذكار المفضلة</button>
@@ -773,6 +850,14 @@
 
     <!-- HOME VIEW -->
     <main id="viewHome">
+      <div id="updateBanner" class="update-banner hidden" role="status">
+        <span>✨ تحديث جديد (<span id="updateBannerVer">1.4</span>): اكتشف أحدث المزايا</span>
+        <div class="update-banner-actions">
+          <button type="button" class="update-banner-btn" id="btnBannerWhatsNew">ما الجديد</button>
+          <button type="button" class="update-banner-close" id="btnBannerDismiss" aria-label="إغلاق التنبيه">✕</button>
+        </div>
+      </div>
+
       <section class="guidance-banner">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <span class="badge" id="timeWindowBadge">الوقت الإرشادي</span>
@@ -857,6 +942,7 @@
         <button class="quick-btn" id="openDateCalcBtn"><span class="ico">📅</span><span>التاريخ والعمر</span></button>
         <button class="quick-btn" id="openSearchBtnHome"><span class="ico">🔍</span><span>البحث</span></button>
         <button class="quick-btn" id="openSettingsBtnHome"><span class="ico">⚙️</span><span>الإعدادات</span></button>
+        <button class="quick-btn" id="openWhatsNewBtnHome"><span class="ico">✨</span><span>ما الجديد<span id="whatsNewDotHome" class="new-dot hidden"></span></span></button>
         <button class="quick-btn" id="openAboutBtnHome"><span class="ico">ℹ️</span><span>حول البرنامج</span></button>
       </section>
     </main>
@@ -1266,7 +1352,7 @@
       </div>
       <div style="width:56px; height:56px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,var(--primary),var(--primary-light)); color:var(--accent); display:grid; place-items:center; font-size:26px;">۞</div>
       <h3 style="font-size:1.25rem; margin-bottom:4px;">أذكار الصباح والمساء والرقية الشرعية</h3>
-      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.2 • يعمل دون إنترنت</div>
+      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">الإصدار 1.4 • يعمل دون إنترنت</div>
       <p style="font-size:0.94rem; color:var(--text); margin-bottom:14px; line-height:1.8;">
         تطبيق إسلامي شامل يجمع أذكار الصباح والمساء وأذكار النوم الثابتة في الكتاب والسنة الصحيحة، والرقية الشرعية الشاملة المرتبة بترتيب المصحف الشريف مع الأدعية النبوية، بالإضافة إلى مواقيت الصلوات الدقيقة حسب المنطقة ومحوّل التاريخ الهجري والميلادي وحساب العمر، مع توثيق المصادر ودرجات الأحاديث والاستماع الصوتي ومشاركة البطاقات.
       </p>
@@ -1306,6 +1392,18 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- WHAT'S NEW MODAL -->
+  <div id="whatsNewModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="modal-card" style="max-height:82vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 id="whatsNewTitle" style="margin:0;">✨ ما الجديد في التطبيق</h3>
+        <span class="pill accent">الإصدار 1.4</span>
+      </div>
+      <div id="whatsNewBody"></div>
+      <button type="button" class="small-btn" id="btnCloseWhatsNew" style="width:100%; justify-content:center; background:var(--primary); color:#fff; border-color:var(--primary); padding:10px; margin-top:6px;">تم الاطلاع ✓</button>
+    </div>
+  </div>
 
   <script>
     const ADHKAR_DB = [
@@ -4262,6 +4360,102 @@
 
     renderStreakUI();
     updateQiblaStatic();
+
+    /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
+    const APP_VERSION = "1.4.0";
+    const SEEN_VERSION_KEY = "adhkar_last_seen_version";
+
+    const APP_CHANGELOG = [
+      {
+        version: "1.4.0",
+        label: "أحدث إصدار",
+        date: "ديسمبر 2026",
+        items: [
+          "إضافة زر «ما الجديد» في الشاشة الرئيسية والقائمة الجانبية لعرض سجل التحديثات.",
+          "إضافة شريط تنبيه تلقائي أعلى الشاشة الرئيسية عند توفر أي تحديث جديد للبرنامج.",
+          "تحديث آلية التخزين المؤقت للفتح الفوري على شبكات 4G والعمل بسلاسة دون إنترنت."
+        ]
+      },
+      {
+        version: "1.3.0",
+        label: "تحديث رئيسي",
+        date: "ديسمبر 2026",
+        items: [
+          "إضافة قسم «الأدعية القرآنية والنبوية» المصنفة حسب الحاجة، متضمنًا 48 دعاءً قرآنيًا بترتيب المصحف و9 أدعية نبوية صحيحة وحسنة معتمدة.",
+          "إضافة بوصلة اتجاه القبلة الحية داخل قسم مواقيت الصلوات مع عرض الزاوية الدقيقة والمسافة إلى مكة المكرمة (دون إنترنت).",
+          "إضافة سجل الالتزام اليومي (سلسلة الأيام المتتالية وآخر 7 أيام) في الرئيسية والإحصائيات."
+        ]
+      },
+      {
+        version: "1.2.0",
+        label: "صوتيات وأذكار",
+        date: "ديسمبر 2026",
+        items: [
+          "استبدال الصوت الآلي بتلاوة وأداء صوتي بشري واضح، مع إصلاح زر الإيقاف وإضافة الاستماع التلقائي المتواصل لمن لا يقرأ.",
+          "إضافة أذكار النوم الثابتة في السنة، وميزة تحديد طريقة حساب مواقيت الصلاة حسب المنطقة.",
+          "إضافة حديث ضوابط الرقية الشرعية (صحيح مسلم: 2200)، وتحسين تمرير القائمة الجانبية."
+        ]
+      }
+    ];
+
+    function hasUnseenUpdate() {
+      try {
+        return localStorage.getItem(SEEN_VERSION_KEY) !== APP_VERSION;
+      } catch {
+        return false;
+      }
+    }
+
+    function markUpdateSeen() {
+      try {
+        localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION);
+      } catch {}
+      syncUpdateIndicators();
+    }
+
+    function syncUpdateIndicators() {
+      const unseen = hasUnseenUpdate();
+      document.getElementById("updateBanner")?.classList.toggle("hidden", !unseen);
+      document.getElementById("whatsNewDotHome")?.classList.toggle("hidden", !unseen);
+      document.getElementById("whatsNewDotDrawer")?.classList.toggle("hidden", !unseen);
+    }
+
+    function openWhatsNewModal() {
+      const body = document.getElementById("whatsNewBody");
+      if (body) {
+        body.innerHTML = APP_CHANGELOG.map((entry, idx) => `
+          <div class="changelog-ver" style="${idx === 0 ? "border-color: var(--accent);" : ""}">
+            <div class="changelog-ver-head">
+              <strong>الإصدار ${entry.version}</strong>
+              <span class="pill accent">${entry.label}</span>
+            </div>
+            <ul class="changelog-list">
+              ${entry.items.map(it => `<li>${it}</li>`).join("")}
+            </ul>
+          </div>
+        `).join("");
+      }
+      document.getElementById("whatsNewModal")?.classList.add("open");
+      markUpdateSeen();
+    }
+
+    function closeWhatsNewModal() {
+      document.getElementById("whatsNewModal")?.classList.remove("open");
+    }
+
+    document.getElementById("openWhatsNewBtnHome")?.addEventListener("click", openWhatsNewModal);
+    document.getElementById("btnBannerWhatsNew")?.addEventListener("click", openWhatsNewModal);
+    document.getElementById("btnBannerDismiss")?.addEventListener("click", markUpdateSeen);
+    document.getElementById("btnCloseWhatsNew")?.addEventListener("click", closeWhatsNewModal);
+    document.getElementById("drawerWhatsNewBtn")?.addEventListener("click", () => {
+      document.getElementById("drawerBackdrop")?.click();
+      openWhatsNewModal();
+    });
+    document.getElementById("whatsNewModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "whatsNewModal") closeWhatsNewModal();
+    });
+
+    syncUpdateIndicators();
   </script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
