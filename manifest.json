@@ -1,0 +1,45 @@
+{
+  "id": "/adhkar-ruqyah-app/",
+  "name": "أذكار الصباح والمساء والرقية الشرعية",
+  "short_name": "الأذكار والرقية",
+  "description": "تطبيق إسلامي مجاني بدون إعلانات يجمع أذكار الصباح والمساء وأذكار النوم الثابتة في صحيح السنة، والرقية الشرعية، ومواقيت الصلاة، ومحول التاريخ الهجري والميلادي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F3E9",
+  "theme_color": "#0F3D2E",
+  "categories": [
+    "lifestyle",
+    "books",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
