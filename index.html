@@ -1430,12 +1430,15 @@
           <div>
             <div style="font-size:0.84rem; color:var(--text-muted);">الموقع الحالي</div>
             <strong id="prayerLocationLabel" style="font-size:1.05rem; color:var(--primary);">تريم، اليمن</strong>
+            <div id="prayerLocationSource" style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;"></div>
           </div>
-          <button class="small-btn active" id="btnDetectGPS">📍 تحديد بالـ GPS</button>
+          <button class="small-btn active" id="btnDetectGPS">⌖ تحديد عبر GPS</button>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px;">
           <label style="font-size:0.86rem; color:var(--text-muted);">اختيار المدينة / المنطقة يدويًا:</label>
+          <input type="search" id="prayerCitySearch" class="field-input" placeholder="ابحث عن مدينة أو منطقة (مثال: تريم، الرياض، أبها، شبام...)" autocomplete="off" />
+          <div id="prayerCitySearchResults" style="display:none; flex-wrap:wrap; gap:6px;"></div>
           <select id="prayerCitySelect" class="field-input"></select>
         </div>
 
@@ -2065,7 +2068,57 @@
     ADHKAR_DB.push(...SLEEP_ADHKAR);
 
     const STORAGE_KEY = "adhkar_sabah_masa_state_v1";
+    const PRAYER_PREFS_KEY = "adhkar_prayer_prefs_v1";
     const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    function isValidPrayerPrefs(p) {
+      return !!(
+        p &&
+        typeof p === "object" &&
+        typeof p.cityName === "string" &&
+        p.cityName.trim().length > 0 &&
+        Number.isFinite(Number(p.lat)) &&
+        Number.isFinite(Number(p.lng)) &&
+        Number.isFinite(Number(p.tz))
+      );
+    }
+
+    function normalizePrayerPrefs(p, defaultsPrayer) {
+      const base = Object.assign({}, defaultsPrayer, p || {});
+      base.lat = Number(base.lat);
+      base.lng = Number(base.lng);
+      base.tz = Number(base.tz);
+      if (!Number.isFinite(base.lat)) base.lat = defaultsPrayer.lat;
+      if (!Number.isFinite(base.lng)) base.lng = defaultsPrayer.lng;
+      if (!Number.isFinite(base.tz)) base.tz = defaultsPrayer.tz;
+      if (!base.cityKey) base.cityKey = "custom";
+      if (!base.cityName) base.cityName = defaultsPrayer.cityName;
+      if (!base.method) base.method = defaultsPrayer.method;
+      if (!base.asr) base.asr = defaultsPrayer.asr;
+      base.userSelected = Boolean(base.userSelected);
+      if (!base.source) base.source = base.userSelected ? "manual" : "default";
+      return base;
+    }
+
+    function loadSavedPrayerPrefs(defaultsPrayer) {
+      try {
+        const rawPrefs = localStorage.getItem(PRAYER_PREFS_KEY);
+        if (rawPrefs) {
+          const parsedPrefs = JSON.parse(rawPrefs);
+          if (isValidPrayerPrefs(parsedPrefs)) {
+            return normalizePrayerPrefs(parsedPrefs, defaultsPrayer);
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function persistPrayerPrefs() {
+      try {
+        localStorage.setItem(PRAYER_PREFS_KEY, JSON.stringify(state.prayer));
+      } catch (e) {}
+      saveState();
+    }
 
     function loadState() {
       const defaults = {
@@ -2094,12 +2147,18 @@
           lng: 48.9998,
           tz: 3,
           method: "MWL",
-          asr: "Shafii"
+          asr: "Shafii",
+          userSelected: false,
+          source: "default"
         }
       };
+      const dedicatedPrayer = loadSavedPrayerPrefs(defaults.prayer);
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaults;
+        if (!raw) {
+          if (dedicatedPrayer) defaults.prayer = dedicatedPrayer;
+          return defaults;
+        }
         const parsed = Object.assign({}, defaults, JSON.parse(raw));
         if (parsed.lastDate !== todayKey()) {
           parsed.morningCounts = {};
@@ -2108,10 +2167,24 @@
           parsed.lastDate = todayKey();
         }
         if (!parsed.sleepCounts) parsed.sleepCounts = {};
-        if (!parsed.prayer) parsed.prayer = defaults.prayer;
+        if (dedicatedPrayer) {
+          parsed.prayer = dedicatedPrayer;
+        } else if (isValidPrayerPrefs(parsed.prayer)) {
+          parsed.prayer = normalizePrayerPrefs(parsed.prayer, defaults.prayer);
+          if (parsed.prayer.cityKey && parsed.prayer.cityKey !== "tarim" && !parsed.prayer.userSelected) {
+            parsed.prayer.userSelected = true;
+            parsed.prayer.source = "manual";
+          }
+          try {
+            localStorage.setItem(PRAYER_PREFS_KEY, JSON.stringify(parsed.prayer));
+          } catch (e) {}
+        } else {
+          parsed.prayer = Object.assign({}, defaults.prayer);
+        }
         if (parsed.lastIndex && parsed.lastIndex.sleep === undefined) parsed.lastIndex.sleep = 0;
         return parsed;
       } catch (e) {
+        if (dedicatedPrayer) defaults.prayer = dedicatedPrayer;
         return defaults;
       }
     }
@@ -3743,27 +3816,92 @@
 
     // ===== 4. OFFLINE PRAYER TIMES ENGINE (Default: MWL) =====
     const PRAYER_CITIES = [
-      { key: "tarim", name: "تريم، اليمن", lat: 16.0558, lng: 48.9998, tz: 3 },
-      { key: "sayun", name: "سيئون، اليمن", lat: 15.9430, lng: 48.7873, tz: 3 },
-      { key: "mukalla", name: "المكلا، اليمن", lat: 14.5425, lng: 49.1242, tz: 3 },
+      // اليمن - حضرموت والمهرة وسقطرى وشبوة
+      { key: "tarim", name: "تريم، حضرموت، اليمن", lat: 16.0558, lng: 48.9998, tz: 3 },
+      { key: "sayun", name: "سيئون، حضرموت، اليمن", lat: 15.9430, lng: 48.7873, tz: 3 },
+      { key: "mukalla", name: "المكلا، حضرموت، اليمن", lat: 14.5425, lng: 49.1242, tz: 3 },
+      { key: "shibam", name: "شبام، حضرموت، اليمن", lat: 15.9278, lng: 48.6256, tz: 3 },
+      { key: "qatan", name: "القطن، حضرموت، اليمن", lat: 15.8333, lng: 48.4667, tz: 3 },
+      { key: "shihr", name: "الشحر، حضرموت، اليمن", lat: 14.7606, lng: 49.6056, tz: 3 },
+      { key: "ghayl_bawazir", name: "غيل باوزير، حضرموت، اليمن", lat: 14.7824, lng: 49.3661, tz: 3 },
+      { key: "dawan", name: "دوعن، حضرموت، اليمن", lat: 15.0500, lng: 48.2667, tz: 3 },
+      { key: "hawrah", name: "حورة ووادي العين، حضرموت، اليمن", lat: 15.7200, lng: 48.4200, tz: 3 },
+      { key: "hami", name: "الحامي، حضرموت، اليمن", lat: 14.8190, lng: 49.8260, tz: 3 },
+      { key: "ghaydah", name: "الغيضة، المهرة، اليمن", lat: 16.2072, lng: 52.1760, tz: 3 },
+      { key: "qishn", name: "قشن، المهرة، اليمن", lat: 15.4239, lng: 51.6819, tz: 3 },
+      { key: "socotra", name: "سقطرى (حديبو)، اليمن", lat: 12.6488, lng: 54.0189, tz: 3 },
+      { key: "ataq", name: "عتق، شبوة، اليمن", lat: 14.5377, lng: 46.8319, tz: 3 },
+      { key: "bayhan", name: "بيحان، شبوة، اليمن", lat: 14.7917, lng: 45.7267, tz: 3 },
+      // اليمن - بقية المحافظات
       { key: "sanaa", name: "صنعاء، اليمن", lat: 15.3694, lng: 44.1910, tz: 3 },
       { key: "aden", name: "عدن، اليمن", lat: 12.7855, lng: 45.0187, tz: 3 },
       { key: "taiz", name: "تعز، اليمن", lat: 13.5795, lng: 44.0209, tz: 3 },
       { key: "hodeidah", name: "الحديدة، اليمن", lat: 14.7978, lng: 42.9545, tz: 3 },
       { key: "ibb", name: "إب، اليمن", lat: 13.9667, lng: 44.1833, tz: 3 },
+      { key: "dhamar", name: "ذمار، اليمن", lat: 14.5425, lng: 44.4051, tz: 3 },
+      { key: "marib", name: "مأرب، اليمن", lat: 15.4591, lng: 45.3253, tz: 3 },
+      { key: "amran", name: "عمران، اليمن", lat: 15.6594, lng: 43.9439, tz: 3 },
+      { key: "hajjah", name: "حجة، اليمن", lat: 15.6917, lng: 43.6058, tz: 3 },
+      { key: "saadah", name: "صعدة، اليمن", lat: 16.9402, lng: 43.7639, tz: 3 },
+      { key: "bayda", name: "البيضاء، اليمن", lat: 13.9852, lng: 45.5727, tz: 3 },
+      { key: "dhale", name: "الضالع، اليمن", lat: 13.6957, lng: 44.7314, tz: 3 },
+      { key: "lahj", name: "لحج (الحوطة)، اليمن", lat: 13.0567, lng: 44.8819, tz: 3 },
+      { key: "abyan", name: "أبين (زنجبار)، اليمن", lat: 13.1287, lng: 45.3807, tz: 3 },
+      { key: "mahwit", name: "المحويت، اليمن", lat: 15.4701, lng: 43.5448, tz: 3 },
+      { key: "raymah", name: "ريمة، اليمن", lat: 14.6817, lng: 43.6119, tz: 3 },
+      { key: "jawf", name: "الجوف (الحزم)، اليمن", lat: 16.1642, lng: 44.7769, tz: 3 },
+      // المملكة العربية السعودية - جميع المناطق والمدن الرئيسية
       { key: "makkah", name: "مكة المكرمة، السعودية", lat: 21.4225, lng: 39.8262, tz: 3 },
       { key: "madinah", name: "المدينة المنورة، السعودية", lat: 24.4672, lng: 39.6111, tz: 3 },
       { key: "riyadh", name: "الرياض، السعودية", lat: 24.7136, lng: 46.6753, tz: 3 },
       { key: "jeddah", name: "جدة، السعودية", lat: 21.4858, lng: 39.1925, tz: 3 },
+      { key: "dammam", name: "الدمام، السعودية", lat: 26.4207, lng: 50.0888, tz: 3 },
+      { key: "khobar", name: "الخبر، السعودية", lat: 26.2172, lng: 50.1971, tz: 3 },
+      { key: "dhahran", name: "الظهران، السعودية", lat: 26.2361, lng: 50.0393, tz: 3 },
+      { key: "ahsa", name: "الأحساء (الهفوف)، السعودية", lat: 25.3800, lng: 49.5888, tz: 3 },
+      { key: "jubail", name: "الجبيل، السعودية", lat: 27.0046, lng: 49.6460, tz: 3 },
+      { key: "qatif", name: "القطيف، السعودية", lat: 26.5196, lng: 50.0115, tz: 3 },
+      { key: "taif", name: "الطائف، السعودية", lat: 21.2703, lng: 40.4158, tz: 3 },
+      { key: "abha", name: "أبها، السعودية", lat: 18.2164, lng: 42.5053, tz: 3 },
+      { key: "khamis", name: "خميس مشيط، السعودية", lat: 18.3060, lng: 42.7294, tz: 3 },
+      { key: "jazan", name: "جازان، السعودية", lat: 16.8892, lng: 42.5511, tz: 3 },
+      { key: "najran", name: "نجران، السعودية", lat: 17.4933, lng: 44.1277, tz: 3 },
+      { key: "sharurah", name: "شرورة، السعودية", lat: 17.4667, lng: 47.1167, tz: 3 },
+      { key: "baha", name: "الباحة، السعودية", lat: 20.0129, lng: 41.4677, tz: 3 },
+      { key: "tabuk", name: "تبوك، السعودية", lat: 28.3838, lng: 36.5550, tz: 3 },
+      { key: "buraydah", name: "بريدة (القصيم)، السعودية", lat: 26.3260, lng: 43.9750, tz: 3 },
+      { key: "unayzah", name: "عنيزة (القصيم)، السعودية", lat: 26.0844, lng: 43.9936, tz: 3 },
+      { key: "hail", name: "حائل، السعودية", lat: 27.5114, lng: 41.7208, tz: 3 },
+      { key: "sakaka", name: "سكاكا (الجوف)، السعودية", lat: 29.9697, lng: 40.2064, tz: 3 },
+      { key: "arar", name: "عرعر، السعودية", lat: 30.9753, lng: 41.0381, tz: 3 },
+      { key: "yanbu", name: "ينبع، السعودية", lat: 24.0895, lng: 38.0618, tz: 3 },
+      { key: "kharj", name: "الخرج، السعودية", lat: 24.1554, lng: 47.3346, tz: 3 },
+      { key: "hafr", name: "حفر الباطن، السعودية", lat: 28.4328, lng: 45.9708, tz: 3 },
+      { key: "bishah", name: "بيشة، السعودية", lat: 20.0005, lng: 42.6052, tz: 3 },
+      { key: "qunfudhah", name: "القنفذة، السعودية", lat: 19.1264, lng: 41.0789, tz: 3 },
+      // الخليج والعالم العربي والإسلامي
       { key: "dubai", name: "دبي، الإمارات", lat: 25.2048, lng: 55.2708, tz: 4 },
+      { key: "abudhabi", name: "أبوظبي، الإمارات", lat: 24.4539, lng: 54.3773, tz: 4 },
+      { key: "sharjah", name: "الشارقة، الإمارات", lat: 25.3463, lng: 55.4209, tz: 4 },
       { key: "muscat", name: "مسقط، عُمان", lat: 23.5880, lng: 58.3829, tz: 4 },
+      { key: "salalah", name: "صلالة، عُمان", lat: 17.0151, lng: 54.0924, tz: 4 },
       { key: "doha", name: "الدوحة، قطر", lat: 25.2854, lng: 51.5310, tz: 3 },
       { key: "kuwait", name: "الكويت، الكويت", lat: 29.3759, lng: 47.9774, tz: 3 },
+      { key: "manama", name: "المنامة، البحرين", lat: 26.2285, lng: 50.5860, tz: 3 },
       { key: "cairo", name: "القاهرة، مصر", lat: 30.0444, lng: 31.2357, tz: 2 },
+      { key: "alexandria", name: "الإسكندرية، مصر", lat: 31.2001, lng: 29.9187, tz: 2 },
       { key: "amman", name: "عمّان، الأردن", lat: 31.9454, lng: 35.9284, tz: 3 },
       { key: "quds", name: "القدس، فلسطين", lat: 31.7683, lng: 35.2137, tz: 2 },
+      { key: "gaza", name: "غزة، فلسطين", lat: 31.5017, lng: 34.4668, tz: 2 },
       { key: "baghdad", name: "بغداد، العراق", lat: 33.3152, lng: 44.3661, tz: 3 },
+      { key: "damascus", name: "دمشق، سوريا", lat: 33.5138, lng: 36.2765, tz: 3 },
+      { key: "beirut", name: "بيروت، لبنان", lat: 33.8938, lng: 35.5018, tz: 2 },
       { key: "rabat", name: "الرباط، المغرب", lat: 34.0209, lng: -6.8416, tz: 1 },
+      { key: "tunis", name: "تونس، تونس", lat: 36.8065, lng: 10.1815, tz: 1 },
+      { key: "algiers", name: "الجزائر، الجزائر", lat: 36.7538, lng: 3.0588, tz: 1 },
+      { key: "tripoli", name: "طرابلس، ليبيا", lat: 32.8872, lng: 13.1913, tz: 2 },
+      { key: "khartoum", name: "الخرطوم، السودان", lat: 15.5007, lng: 32.5599, tz: 2 },
+      { key: "mogadishu", name: "مقديشو، الصومال", lat: 2.0469, lng: 45.3182, tz: 3 },
       { key: "istanbul", name: "إسطنبول، تركيا", lat: 41.0082, lng: 28.9784, tz: 3 },
       { key: "jakarta", name: "جاكرتا، إندونيسيا", lat: -6.2088, lng: 106.8456, tz: 7 },
       { key: "kuala", name: "كوالالمبور، ماليزيا", lat: 3.1390, lng: 101.6869, tz: 8 },
@@ -3867,18 +4005,102 @@
     }
 
     let prayerTimer = null;
-    function populatePrayerCities() {
+    function normalizeArabicCityQuery(s) {
+      return String(s || "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .trim()
+        .toLowerCase();
+    }
+
+    function selectPrayerCityByKey(key) {
+      const found = PRAYER_CITIES.find(c => c.key === key);
+      if (!found) return false;
+      state.prayer.cityKey = found.key;
+      state.prayer.cityName = found.name;
+      state.prayer.lat = found.lat;
+      state.prayer.lng = found.lng;
+      state.prayer.tz = found.tz;
+      state.prayer.userSelected = true;
+      state.prayer.source = "manual";
+      state.prayer.updatedAt = Date.now();
+      persistPrayerPrefs();
+      const searchEl = document.getElementById("prayerCitySearch");
+      const resEl = document.getElementById("prayerCitySearchResults");
+      if (searchEl) searchEl.value = "";
+      if (resEl) { resEl.innerHTML = ""; resEl.style.display = "none"; }
+      populatePrayerCities(true);
+      renderPrayerView();
+      updateHomeNextPrayer();
+      showToast(`تم حفظ المدينة: ${found.name} ✓`);
+      return true;
+    }
+
+    function populatePrayerCities(force) {
       const sel = document.getElementById("prayerCitySelect");
-      if (sel.options.length) return;
+      if (!sel) return;
+      if (sel.options.length && !force) return;
       sel.innerHTML = PRAYER_CITIES.map(c => `<option value="${c.key}">${c.name}</option>`).join("") +
         `<option value="custom">موقع مخصص / GPS</option>`;
+    }
+
+    const citySearchInput = document.getElementById("prayerCitySearch");
+    if (citySearchInput) {
+      citySearchInput.addEventListener("input", () => {
+        const q = normalizeArabicCityQuery(citySearchInput.value);
+        const resEl = document.getElementById("prayerCitySearchResults");
+        const sel = document.getElementById("prayerCitySelect");
+        if (!q) {
+          if (resEl) { resEl.innerHTML = ""; resEl.style.display = "none"; }
+          populatePrayerCities(true);
+          sel.value = (state.prayer.cityKey && Array.from(sel.options).some(o => o.value === state.prayer.cityKey)) ? state.prayer.cityKey : "custom";
+          return;
+        }
+        const matches = PRAYER_CITIES.filter(c => normalizeArabicCityQuery(c.name).includes(q));
+        if (matches.length === 0) {
+          sel.innerHTML = `<option value="">لا توجد نتائج مطابقة لـ "${citySearchInput.value}"</option>`;
+          if (resEl) {
+            resEl.style.display = "flex";
+            resEl.innerHTML = `<span style="font-size:0.8rem; color:var(--text-muted);">لا توجد مدينة مطابقة — يمكنك استخدام GPS أو إدخال الإحداثيات يدويًا بالأسفل.</span>`;
+          }
+          return;
+        }
+        sel.innerHTML = matches.map(c => `<option value="${c.key}">${c.name}</option>`).join("");
+        if (resEl) {
+          resEl.style.display = "flex";
+          resEl.innerHTML = matches.slice(0, 8).map(c =>
+            `<button type="button" class="small-btn" data-pick-city="${c.key}" style="font-size:0.8rem; padding:4px 10px;">${c.name}</button>`
+          ).join("");
+          resEl.querySelectorAll("[data-pick-city]").forEach(btn => {
+            btn.addEventListener("click", () => selectPrayerCityByKey(btn.getAttribute("data-pick-city")));
+          });
+        }
+      });
+    }
+
+    function getPrayerSourceLabel(source) {
+      if (source === "manual") return "✓ اختيار يدوي محفوظ";
+      if (source === "gps") return "⌖ تحديد تلقائي (GPS)";
+      if (source === "network") return "⌖ تحديد تلقائي (الشبكة)";
+      if (source === "ip") return "⚠ موقع تقريبي سابق (اختر مدينتك أو استخدم GPS)";
+      if (source === "timezone") return "⌖ تحديد تلقائي حسب المنطقة الزمنية";
+      return "";
     }
 
     function renderPrayerView() {
       populatePrayerCities();
       const pr = state.prayer;
       document.getElementById("prayerLocationLabel").textContent = pr.cityName;
-      document.getElementById("prayerCitySelect").value = pr.cityKey || "custom";
+      const srcEl = document.getElementById("prayerLocationSource");
+      if (srcEl) srcEl.textContent = getPrayerSourceLabel(pr.source);
+      const sel = document.getElementById("prayerCitySelect");
+      const searchEl = document.getElementById("prayerCitySearch");
+      if (!searchEl || !searchEl.value.trim()) {
+        const targetVal = (pr.cityKey && Array.from(sel.options).some(o => o.value === pr.cityKey)) ? pr.cityKey : "custom";
+        if (sel.value !== targetVal) sel.value = targetVal;
+      }
       document.getElementById("prayerMethodSelect").value = pr.method || "MWL";
       document.getElementById("prayerAsrSelect").value = pr.asr || "Shafii";
       document.getElementById("prayerLatInput").value = pr.lat;
@@ -3920,35 +4142,178 @@
       }, 1000);
     }
 
-    document.getElementById("prayerCitySelect").addEventListener("change", (e) => {
-      const key = e.target.value;
-      const found = PRAYER_CITIES.find(c => c.key === key);
-      if (found) {
-        state.prayer.cityKey = found.key;
-        state.prayer.cityName = found.name;
-        state.prayer.lat = found.lat;
-        state.prayer.lng = found.lng;
-        state.prayer.tz = found.tz;
-        saveState();
-        renderPrayerView();
-        updateHomeNextPrayer();
+    const TIMEZONE_CITY_MAP = {
+      "Asia/Riyadh": "riyadh",
+      "Asia/Aden": "tarim",
+      "Asia/Dubai": "dubai",
+      "Asia/Muscat": "muscat",
+      "Asia/Qatar": "doha",
+      "Asia/Kuwait": "kuwait",
+      "Asia/Bahrain": "manama",
+      "Africa/Cairo": "cairo",
+      "Asia/Amman": "amman",
+      "Asia/Jerusalem": "quds",
+      "Asia/Gaza": "quds",
+      "Asia/Hebron": "quds",
+      "Asia/Baghdad": "baghdad",
+      "Africa/Casablanca": "rabat",
+      "Europe/Istanbul": "istanbul",
+      "Asia/Jakarta": "jakarta",
+      "Asia/Kuala_Lumpur": "kuala",
+      "Europe/London": "london"
+    };
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = dtr(lat2 - lat1);
+      const dLng = dtr(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(dtr(lat1)) * Math.cos(dtr(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function findNearestPrayerCity(lat, lng, maxKm = 75) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const c of PRAYER_CITIES) {
+        const d = haversineKm(lat, lng, c.lat, c.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = c;
+        }
       }
-    });
+      return best && bestDist <= maxKm ? best : null;
+    }
 
     function detectMethodForCoords(lat, lng, cityKey) {
-      if (["makkah", "madinah", "riyadh", "jeddah"].includes(cityKey)) return "Makkah";
-      if (cityKey === "cairo") return "Egypt";
+      const cityObj = PRAYER_CITIES.find(c => c.key === cityKey);
+      if (cityObj) {
+        if (cityObj.name.includes("السعودية")) return "Makkah";
+        if (cityObj.name.includes("مصر")) return "Egypt";
+        if (cityObj.name.includes("اليمن")) return "MWL";
+      }
       if (lng < -50 && lat > 15) return "ISNA";
       if (lat >= 22 && lat <= 31.7 && lng >= 24.7 && lng <= 36.9) return "Egypt";
       if (lat >= 6 && lat <= 37 && lng >= 60 && lng <= 92) return "Karachi";
-      if (lat >= 16.5 && lat <= 32.2 && lng >= 34.5 && lng <= 55.7 && !["tarim", "sayun", "mukalla", "sanaa", "aden", "taiz", "hodeidah", "ibb", "doha", "kuwait", "dubai", "muscat"].includes(cityKey)) return "Makkah";
+      if (lat >= 16.5 && lat <= 32.2 && lng >= 34.5 && lng <= 55.7 && !(cityObj && (cityObj.name.includes("اليمن") || cityObj.name.includes("الإمارات") || cityObj.name.includes("عُمان") || cityObj.name.includes("قطر") || cityObj.name.includes("الكويت") || cityObj.name.includes("البحرين")))) return "Makkah";
       return "MWL";
     }
+
+    function applyAutoDetectedCoords(lat, lng, tz, source, labelHint) {
+      const nLat = Number(Number(lat).toFixed(4));
+      const nLng = Number(Number(lng).toFixed(4));
+      const nTz = Number.isFinite(Number(tz)) ? Number(tz) : (-new Date().getTimezoneOffset() / 60);
+      const nearest = findNearestPrayerCity(nLat, nLng, 75);
+      state.prayer.cityKey = nearest ? nearest.key : "custom";
+      state.prayer.cityName = nearest ? nearest.name : (labelHint || (source === "gps" ? "موقعي الحالي (GPS)" : "موقعي الحالي (الشبكة)"));
+      state.prayer.lat = nLat;
+      state.prayer.lng = nLng;
+      state.prayer.tz = nTz;
+      state.prayer.method = detectMethodForCoords(nLat, nLng, state.prayer.cityKey);
+      state.prayer.userSelected = false;
+      state.prayer.source = source;
+      state.prayer.updatedAt = Date.now();
+      persistPrayerPrefs();
+      renderPrayerView();
+      updateHomeNextPrayer();
+      return state.prayer.cityName;
+    }
+
+    function applyTimezoneCityFallback() {
+      try {
+        const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const mappedKey = TIMEZONE_CITY_MAP[tzName];
+        if (!mappedKey) return false;
+        const city = PRAYER_CITIES.find(c => c.key === mappedKey);
+        if (!city) return false;
+        state.prayer.cityKey = city.key;
+        state.prayer.cityName = city.name;
+        state.prayer.lat = city.lat;
+        state.prayer.lng = city.lng;
+        state.prayer.tz = city.tz;
+        state.prayer.method = detectMethodForCoords(city.lat, city.lng, city.key);
+        state.prayer.userSelected = false;
+        state.prayer.source = "timezone";
+        state.prayer.updatedAt = Date.now();
+        persistPrayerPrefs();
+        renderPrayerView();
+        updateHomeNextPrayer();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getGeoPositionPromise(options) {
+      return new Promise((resolve, reject) => {
+        if (!("geolocation" in navigator)) return reject(new Error("no-geo"));
+        navigator.geolocation.getCurrentPosition(resolve, reject, options);
+      });
+    }
+
+    async function autoDetectPrayerLocation(interactive) {
+      if (!("geolocation" in navigator)) {
+        if (interactive) showToast("خدمة GPS غير مدعومة في هذا المتصفح؛ اختر مدينتك من القائمة");
+        return false;
+      }
+
+      if (interactive) showToast("جاري تحديد موقعك الفعلي عبر GPS...");
+      let lastErr = null;
+
+      // 1) Try accurate GPS when user taps the button
+      if (interactive) {
+        try {
+          const pos = await getGeoPositionPromise({ enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+          const name = applyAutoDetectedCoords(pos.coords.latitude, pos.coords.longitude, -new Date().getTimezoneOffset() / 60, "gps");
+          showToast(`تم تحديد موقعك عبر GPS: ${name} ✓`);
+          return true;
+        } catch (err) {
+          lastErr = err;
+          // If permission explicitly denied, do NOT fall back to inaccurate IP or keep retrying
+          if (err && err.code === 1) {
+            showToast("تم رفض إذن الموقع؛ فعّله من إعدادات التطبيق أو اختر مدينتك يدويًا");
+            return false;
+          }
+        }
+      }
+
+      // 2) Try device cell/Wi-Fi positioning (still real device location, NOT carrier IP)
+      const isGranted = interactive || (
+        navigator.permissions &&
+        await navigator.permissions.query({ name: "geolocation" }).then(p => p.state === "granted").catch(() => false)
+      );
+      if (isGranted) {
+        try {
+          const pos = await getGeoPositionPromise({ enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+          const name = applyAutoDetectedCoords(pos.coords.latitude, pos.coords.longitude, -new Date().getTimezoneOffset() / 60, "network");
+          if (interactive) showToast(`تم تحديد موقعك بدقة الجهاز: ${name} ✓`);
+          return true;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      // Never overwrite the saved city with inaccurate mobile-carrier IP lookup (e.g., routing via capital city)
+      if (interactive) {
+        if (lastErr && lastErr.code === 1) {
+          showToast("تم رفض إذن الموقع؛ فعّل إذن الموقع أو اختر مدينتك من القائمة");
+        } else if (lastErr && lastErr.code === 3) {
+          showToast("انتهت مهلة GPS؛ تأكد من تشغيل خدمة الموقع ثم أعد المحاولة أو اختر المدينة يدويًا");
+        } else {
+          showToast("تعذر التقاط إشارة الموقع؛ لم يتم تغيير مدينتك الحالية");
+        }
+      }
+      return false;
+    }
+
+    document.getElementById("prayerCitySelect").addEventListener("change", (e) => {
+      selectPrayerCityByKey(e.target.value);
+    });
 
     document.getElementById("btnAutoPrayerMethod").addEventListener("click", () => {
       const m = detectMethodForCoords(state.prayer.lat, state.prayer.lng, state.prayer.cityKey);
       state.prayer.method = m;
-      saveState();
+      persistPrayerPrefs();
       renderPrayerView();
       updateHomeNextPrayer();
       const label = (getPrayerMethods()[m] || getPrayerMethods().MWL).name;
@@ -3957,14 +4322,14 @@
 
     document.getElementById("prayerMethodSelect").addEventListener("change", (e) => {
       state.prayer.method = e.target.value;
-      saveState();
+      persistPrayerPrefs();
       renderPrayerView();
       updateHomeNextPrayer();
     });
 
     document.getElementById("prayerAsrSelect").addEventListener("change", (e) => {
       state.prayer.asr = e.target.value;
-      saveState();
+      persistPrayerPrefs();
       renderPrayerView();
       updateHomeNextPrayer();
     });
@@ -3979,34 +4344,26 @@
       state.prayer.lat = lat;
       state.prayer.lng = lng;
       state.prayer.tz = tz;
-      saveState();
+      state.prayer.userSelected = true;
+      state.prayer.source = "manual";
+      state.prayer.updatedAt = Date.now();
+      persistPrayerPrefs();
       renderPrayerView();
       updateHomeNextPrayer();
-      showToast("تم تحديث المواقيت ✓");
+      showToast("تم حفظ الإحداثيات وتحديث المواقيت ✓");
     });
 
     document.getElementById("btnDetectGPS").addEventListener("click", () => {
-      if (!("geolocation" in navigator)) return showToast("خدمة GPS غير متوفرة");
-      showToast("جاري تحديد موقعك...");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const tz = -new Date().getTimezoneOffset() / 60;
-          state.prayer.cityKey = "custom";
-          state.prayer.cityName = `موقعي الحالي (GPS)`;
-          state.prayer.lat = Number(lat.toFixed(4));
-          state.prayer.lng = Number(lng.toFixed(4));
-          state.prayer.tz = tz;
-          saveState();
-          renderPrayerView();
-          updateHomeNextPrayer();
-          showToast("تم تحديد الموقع وتحديث المواقيت ✓");
-        },
-        () => showToast("تعذر تحديد الموقع؛ تأكد من تفعيل GPS أو اختر المدينة يدويًا"),
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
+      autoDetectPrayerLocation(true);
     });
+
+    // Smart first-launch location (uses offline timezone + real GPS only if already permitted; NEVER IP)
+    if (!state.prayer.userSelected && (!state.prayer.source || state.prayer.source === "default" || state.prayer.source === "ip")) {
+      applyTimezoneCityFallback();
+      setTimeout(() => {
+        if (!state.prayer.userSelected) autoDetectPrayerLocation(false);
+      }, 1200);
+    }
 
     updateHomeNextPrayer();
 
@@ -4654,13 +5011,24 @@
     updateQiblaStatic();
 
     /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
-    const APP_VERSION = "1.6.0";
+    const APP_VERSION = "1.6.2";
     const SEEN_VERSION_KEY = "adhkar_last_seen_version";
 
     const APP_CHANGELOG = [
       {
-        version: "1.6.0",
+        version: "1.6.2",
         label: "أحدث إصدار",
+        date: "ديسمبر 2026",
+        items: [
+          "إصلاح جذري لمشكلة عودة المدينة إلى «تريم» عند إغلاق التطبيق وإعادة فتحه عبر حفظ مستقل ودائم لإعدادات الموقع.",
+          "ضبط زر «تحديد عبر GPS» ليعتمد فقط على موقع الجهاز الفعلي وإلغاء الاعتماد على عنوان الإنترنت (IP) الذي كان يختار صنعاء خطأً لمستخدمي حضرموت.",
+          "توسيع قائمة المدن لتضم أكثر من 30 مدينة ومنطقة في اليمن (حضرموت والمهرة وسقطرى وشبوة وبقية المحافظات) و28 مدينة في السعودية مع مربع بحث ذكي.",
+          "إزالة أي وجوه أو صور أشخاص من جميع واجهات التطبيق."
+        ]
+      },
+      {
+        version: "1.6.0",
+        label: "إصدار سابق",
         date: "ديسمبر 2026",
         items: [
           "إضافة قسم «أذكار الصلاة» الشامل في 10 أبواب مرتبة من الاستفتاح إلى ما بعد السلام اعتمادًا على كتاب «صفة صلاة النبي ﷺ» للشيخ الألباني رحمه الله.",
