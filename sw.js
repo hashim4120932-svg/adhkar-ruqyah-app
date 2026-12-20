@@ -1,4 +1,4 @@
-const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.4";
+const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -31,23 +31,36 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const target = cached || (req.mode === "navigate" ? caches.match("./index.html") : null);
-      const networkFetch = fetch(req, { cache: "no-cache" })
+  // Network-first for HTML/navigation so updates appear immediately when online
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
+    event.respondWith(
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => {
-              cache.put(req, copy.clone());
-              if (req.mode === "navigate") cache.put("./index.html", copy);
+              cache.put("./index.html", copy.clone());
+              cache.put(req, copy);
             });
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
 
-      return target ? Promise.resolve(target).then((c) => c || networkFetch) : networkFetch;
+  // Cache-first with background update for static assets
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      const net = fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || net;
     })
   );
 });

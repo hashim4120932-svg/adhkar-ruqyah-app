@@ -4151,14 +4151,17 @@
       return { times, next, diffSec };
     }
 
-    const HP_ICONS = {
-      fajr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M4 21h16" opacity="0.6"/></svg>',
-      sunrise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="m4.93 10.93 2.12 2.12"/><path d="m19.07 10.93-2.12 2.12"/><path d="M2 18h20"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>',
-      dhuhr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
-      asr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 4v1.5"/><path d="m6.34 6.34 1.06 1.06"/><path d="m17.66 6.34-1.06 1.06"/><path d="M4 12h1.5"/><path d="M18.5 12H20"/><path d="M6 19h12" opacity="0.55"/></svg>',
-      maghrib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V4"/><path d="m12 9-2-2"/><path d="m12 9 2-2"/><path d="M2 18h20"/><path d="M6 21h12" opacity="0.6"/></svg>',
-      isha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M19 5v2"/><path d="M18 6h2"/></svg>'
-    };
+    function getHpIcon(key) {
+      switch (key) {
+        case "fajr": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M4 21h16" opacity="0.6"/></svg>';
+        case "sunrise": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="m4.93 10.93 2.12 2.12"/><path d="m19.07 10.93-2.12 2.12"/><path d="M2 18h20"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>';
+        case "dhuhr": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        case "asr": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 4v1.5"/><path d="m6.34 6.34 1.06 1.06"/><path d="m17.66 6.34-1.06 1.06"/><path d="M4 12h1.5"/><path d="M18.5 12H20"/><path d="M6 19h12" opacity="0.55"/></svg>';
+        case "maghrib": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V4"/><path d="m12 9-2-2"/><path d="m12 9 2-2"/><path d="M2 18h20"/><path d="M6 21h12" opacity="0.6"/></svg>';
+        case "isha": return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M19 5v2"/><path d="M18 6h2"/></svg>';
+        default: return "";
+      }
+    }
 
     function splitTimeParts(h) {
       h = fixHour(h + 0.5 / 60);
@@ -4198,7 +4201,7 @@
           return `
             <div class="hp-cell ${isNext ? "next" : (isPassed ? "passed" : "")}">
               <span class="hp-cell-name">${t.name}</span>
-              <span class="hp-cell-ico">${HP_ICONS[t.key] || ""}</span>
+              <span class="hp-cell-ico">${getHpIcon(t.key)}</span>
               <span class="hp-cell-time">${tp.hm}</span>
               <span class="hp-cell-ampm">${tp.period}</span>
             </div>
@@ -5232,10 +5235,19 @@
     updateQiblaStatic();
 
     /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
-    const APP_VERSION = "1.6.4";
+    const APP_VERSION = "1.6.5";
     const SEEN_VERSION_KEY = "adhkar_last_seen_version";
 
     const APP_CHANGELOG = [
+      {
+        version: "1.6.5",
+        label: "إصلاح فوري لظهور شريط المواقيت",
+        date: "ديسمبر 2026",
+        items: [
+          "إصلاح خطأ تقني في ترتيب تحميل أيقونات شريط مواقيت الصلاة عند فتح التطبيق لأول مرة.",
+          "تحسين تحديث ملف الخدمة (sw.js) لعرض الإصدارات الجديدة فورًا عند الاتصال بالإنترنت."
+        ]
+      },
       {
         version: "1.6.4",
         label: "شريط مواقيت الصلاة المصغّر",
