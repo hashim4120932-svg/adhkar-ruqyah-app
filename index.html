@@ -996,6 +996,150 @@
       gap: 8px;
       margin: 14px 0 6px;
     }
+  
+    /* ================= TOP COMPACT PRAYER TIMES STRIP (v1.6.4) ================= */
+    .hp-strip {
+      background: linear-gradient(150deg, var(--primary) 0%, var(--primary-light) 100%);
+      border: 1px solid rgba(201, 162, 77, 0.35);
+      border-radius: 18px;
+      padding: 10px 10px 11px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(15, 61, 46, 0.14);
+      cursor: pointer;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hp-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 18% 12%, rgba(201, 162, 77, 0.18), transparent 55%),
+                  radial-gradient(circle at 86% 88%, rgba(255, 255, 255, 0.08), transparent 50%);
+      pointer-events: none;
+    }
+    .hp-strip:active { transform: scale(0.992); }
+    .hp-strip-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+      font-size: 0.74rem;
+    }
+    .hp-loc {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.94);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 44%;
+    }
+    .hp-loc-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.25);
+    }
+    .hp-next-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(201, 162, 77, 0.42);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 700;
+      color: #FCE9B3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      direction: rtl;
+    }
+    .hp-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .hp-cell {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 7px 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+      min-width: 0;
+    }
+    .hp-cell-name {
+      font-size: 0.70rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .hp-cell-ico {
+      width: 19px;
+      height: 19px;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.86);
+    }
+    .hp-cell-ico svg { width: 17px; height: 17px; display: block; }
+    .hp-cell-time {
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      direction: ltr;
+    }
+    .hp-cell-ampm {
+      font-size: 0.57rem;
+      font-weight: 700;
+      opacity: 0.82;
+      margin-top: -2px;
+      line-height: 1;
+    }
+    .hp-cell.next {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+      transform: translateY(-2px);
+    }
+    .hp-cell.next .hp-cell-name { color: var(--primary); font-weight: 800; }
+    .hp-cell.next .hp-cell-ico { color: var(--accent); }
+    .hp-cell.next .hp-cell-time { color: var(--primary); }
+    .hp-cell.next .hp-cell-ampm { color: var(--text-muted); opacity: 1; }
+    .hp-cell.passed { opacity: 0.68; }
+    body.dark .hp-cell.next {
+      background: #1B2822;
+      border-color: var(--accent);
+    }
+    body.dark .hp-cell.next .hp-cell-name,
+    body.dark .hp-cell.next .hp-cell-time { color: #F5E7B8; }
+    body.dark .hp-cell.next .hp-cell-ampm { color: rgba(245, 231, 184, 0.78); }
+    @media (max-width: 370px) {
+      .hp-strip { padding: 8px 6px 9px; }
+      .hp-grid { gap: 3px; }
+      .hp-cell { padding: 6px 1px 5px; border-radius: 10px; }
+      .hp-cell-name { font-size: 0.63rem; }
+      .hp-cell-time { font-size: 0.63rem; }
+      .hp-cell-ico svg { width: 15px; height: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -1047,6 +1191,15 @@
           <button type="button" class="update-banner-btn" id="btnBannerWhatsNew">ما الجديد</button>
           <button type="button" class="update-banner-close" id="btnBannerDismiss" aria-label="إغلاق التنبيه">✕</button>
         </div>
+      </div>
+
+      <!-- TOP COMPACT PRAYER TIMES STRIP -->
+      <div id="homePrayerStrip" class="hp-strip" role="button" tabindex="0" aria-label="أوقات الصلوات - اضغط لعرض التفاصيل واتجاه القبلة">
+        <div class="hp-strip-top">
+          <span class="hp-loc"><span class="hp-loc-dot"></span><span id="hpCityName">...</span></span>
+          <span class="hp-next-pill" id="hpNextCountdown">القادمة: --</span>
+        </div>
+        <div class="hp-grid" id="hpGrid"></div>
       </div>
 
       <section class="guidance-banner">
@@ -3998,11 +4151,79 @@
       return { times, next, diffSec };
     }
 
+    const HP_ICONS = {
+      fajr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M4 21h16" opacity="0.6"/></svg>',
+      sunrise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="m4.93 10.93 2.12 2.12"/><path d="m19.07 10.93-2.12 2.12"/><path d="M2 18h20"/><path d="M7 18a5 5 0 0 1 10 0"/></svg>',
+      dhuhr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+      asr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 4v1.5"/><path d="m6.34 6.34 1.06 1.06"/><path d="m17.66 6.34-1.06 1.06"/><path d="M4 12h1.5"/><path d="M18.5 12H20"/><path d="M6 19h12" opacity="0.55"/></svg>',
+      maghrib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V4"/><path d="m12 9-2-2"/><path d="m12 9 2-2"/><path d="M2 18h20"/><path d="M6 21h12" opacity="0.6"/></svg>',
+      isha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M19 5v2"/><path d="M18 6h2"/></svg>'
+    };
+
+    function splitTimeParts(h) {
+      h = fixHour(h + 0.5 / 60);
+      const hh24 = Math.floor(h);
+      const mm = Math.floor((h - hh24) * 60);
+      const period = hh24 >= 12 ? "م" : "ص";
+      const hh12 = hh24 % 12 || 12;
+      return { hm: `${String(hh12).padStart(2, "0")}:${String(mm).padStart(2, "0")}`, period };
+    }
+
     function updateHomeNextPrayer() {
       const info = getNextPrayerInfo();
-      document.getElementById("homeNextPrayerBadge").textContent = formatPrayerHour(info.next.hours);
-      document.getElementById("homeNextPrayerMeta").textContent = `الصلاة القادمة: ${info.next.name} (${state.prayer.cityName})`;
+      const bEl = document.getElementById("homeNextPrayerBadge");
+      const mEl = document.getElementById("homeNextPrayerMeta");
+      if (bEl) bEl.textContent = formatPrayerHour(info.next.hours);
+      if (mEl) mEl.textContent = `الصلاة القادمة: ${info.next.name} (${state.prayer.cityName})`;
+
+      // Update top compact Prayer Times strip
+      const cityEl = document.getElementById("hpCityName");
+      const cdEl = document.getElementById("hpNextCountdown");
+      const gridEl = document.getElementById("hpGrid");
+      if (cityEl) cityEl.textContent = state.prayer.cityName || "الموقع المحدد";
+      if (cdEl) {
+        const hh = Math.floor(info.diffSec / 3600);
+        const mm = Math.floor((info.diffSec % 3600) / 60);
+        const rem = hh > 0 ? `${hh}س ${String(mm).padStart(2, "0")}د` : `${mm} د`;
+        cdEl.textContent = `${info.next.name} بعد ${rem}`;
+      }
+      if (gridEl) {
+        const now = new Date();
+        const curH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        const nextIsToday = info.times.some(t => t.key === info.next.key && t.hours > curH);
+        gridEl.innerHTML = info.times.map(t => {
+          const isNext = (t.key === info.next.key) && (nextIsToday || t.key === "fajr");
+          const isPassed = !isNext && t.hours <= curH;
+          const tp = splitTimeParts(t.hours);
+          return `
+            <div class="hp-cell ${isNext ? "next" : (isPassed ? "passed" : "")}">
+              <span class="hp-cell-name">${t.name}</span>
+              <span class="hp-cell-ico">${HP_ICONS[t.key] || ""}</span>
+              <span class="hp-cell-time">${tp.hm}</span>
+              <span class="hp-cell-ampm">${tp.period}</span>
+            </div>
+          `;
+        }).join("");
+      }
     }
+
+    // Bind click/keyboard on top prayer strip + live 30s refresh
+    (function initHomePrayerStrip() {
+      const strip = document.getElementById("homePrayerStrip");
+      if (strip && !strip.dataset.bound) {
+        strip.dataset.bound = "1";
+        strip.addEventListener("click", () => openPrayerView());
+        strip.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPrayerView(); }
+        });
+      }
+      setInterval(() => {
+        const home = document.getElementById("viewHome");
+        if (home && !home.classList.contains("hidden")) {
+          updateHomeNextPrayer();
+        }
+      }, 30000);
+    })();
 
     let prayerTimer = null;
     function normalizeArabicCityQuery(s) {
@@ -5011,10 +5232,20 @@
     updateQiblaStatic();
 
     /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
-    const APP_VERSION = "1.6.2";
+    const APP_VERSION = "1.6.4";
     const SEEN_VERSION_KEY = "adhkar_last_seen_version";
 
     const APP_CHANGELOG = [
+      {
+        version: "1.6.4",
+        label: "شريط مواقيت الصلاة المصغّر",
+        date: "ديسمبر 2026",
+        items: [
+          "إضافة شريط أنيق ومصغّر لمواقيت الصلوات الست (الفجر، الشروق، الظهر، العصر، المغرب، العشاء) أعلى الصفحة الرئيسية بأيقونات هندسية دقيقة وتوافق كامل مع جميع الألوان والوضع الليلي.",
+          "إبراز الصلاة القادمة مع عدّاد زمني مباشر للمتبقي لها واسم المدينة المحفوظة.",
+          "الضغط على الشريط ينقلك فورًا إلى صفحة المواقيت الكاملة وبوصلة اتجاه القبلة."
+        ]
+      },
       {
         version: "1.6.2",
         label: "أحدث إصدار",

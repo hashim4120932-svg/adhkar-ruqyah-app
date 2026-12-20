@@ -1,4 +1,4 @@
-const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.2";
+const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.4";
 const APP_SHELL = [
   "./",
   "./index.html",
