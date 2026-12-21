@@ -131,9 +131,10 @@ class MainActivity : AppCompatActivity() {
             try {
                 val apiUrl = URL("https://api.github.com/repos/hashim4120932-svg/adhkar-ruqyah-app/releases/latest")
                 val conn = apiUrl.openConnection() as HttpURLConnection
-                conn.connectTimeout = 5000
-                conn.readTimeout = 5000
+                conn.connectTimeout = 15000
+                conn.readTimeout = 15000
                 conn.setRequestProperty("Accept", "application/vnd.github+json")
+                conn.setRequestProperty("User-Agent", "AdhkarRuqyah-Offline/1.0")
                 if (conn.responseCode == 200) {
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
                     val json = JSONObject(body)
