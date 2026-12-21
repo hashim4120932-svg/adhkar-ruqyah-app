@@ -1,0 +1,75 @@
+name: Build Offline APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "icons/**"
+      - "android-offline/**"
+      - ".github/workflows/build-offline-apk.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bundle web UI and images (offline, no audio)
+        run: |
+          mkdir -p android-offline/app/src/main/assets/www
+          cp index.html android-offline/app/src/main/assets/www/
+          cp manifest.json android-offline/app/src/main/assets/www/
+          rm -rf android-offline/app/src/main/assets/www/icons
+          cp -r icons android-offline/app/src/main/assets/www/icons
+          mkdir -p android-offline/app/src/main/res/mipmap-xxxhdpi
+          cp icons/icon-512.png android-offline/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp icons/icon-maskable-512.png android-offline/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Decode signing keystore (from GitHub Secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\n' | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+          else
+            echo "SIGNED=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Signed Offline Release APK
+        working-directory: android-offline
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "$SIGNED" = "true" ]; then
+            gradle assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "../Adhkar_Ruqyah.apk"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret not set - building unsigned debug APK for testing"
+            gradle assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "../Adhkar_Ruqyah.apk"
+          fi
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdhkarRuqyah-Offline-APK
+          path: Adhkar_Ruqyah.apk
