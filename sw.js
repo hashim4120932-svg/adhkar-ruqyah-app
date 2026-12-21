@@ -1,4 +1,4 @@
-const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.6";
+const CACHE_NAME = "adhkar-ruqyah-pwa-v1.6.7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -31,26 +31,38 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/navigation so updates appear immediately when online
+  // Stale-While-Revalidate for navigation/HTML:
+  // Instant 0ms open from cache on slow 3G/4G, silent background update when online!
   if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
     event.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put("./index.html", copy.clone());
-              cache.put(req, copy);
-            });
+      caches.match(req).then((cached) => {
+        const fallback = cached ? Promise.resolve(cached) : caches.match("./index.html");
+        const bgUpdate = fetch(req, { cache: "no-cache" })
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put("./index.html", copy.clone());
+                cache.put(req, copy);
+              });
+            }
+            return res;
+          })
+          .catch(() => null);
+
+        return fallback.then((c) => {
+          if (c) {
+            event.waitUntil(bgUpdate);
+            return c;
           }
-          return res;
-        })
-        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+          return bgUpdate.then((r) => r || new Response("تعذر تحميل التطبيق، يرجى المحاولة لاحقًا", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+        });
+      })
     );
     return;
   }
 
-  // Cache-first with background update for static assets
+  // Cache-first with background refresh for static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req).then((res) => {

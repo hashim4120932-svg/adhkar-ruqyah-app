@@ -5235,10 +5235,19 @@
     updateQiblaStatic();
 
     /* ===================== WHAT'S NEW & UPDATE BANNER ===================== */
-    const APP_VERSION = "1.6.6";
+    const APP_VERSION = "1.6.7";
     const SEEN_VERSION_KEY = "adhkar_last_seen_version";
 
     const APP_CHANGELOG = [
+      {
+        version: "1.6.7",
+        label: "تشغيل فوري على 3G و4G",
+        date: "ديسمبر 2026",
+        items: [
+          "حل جذري لمشكلة الشاشة البيضاء عند تشغيل التطبيق على شبكة 3G أو 4G الضعيفة عبر التحميل الفوري من الذاكرة المحلية مع تحديث النسخة في الخلفية (Stale-While-Revalidate).",
+          "تأجيل تحميل عدّاد الزيارات إلى ما بعد اكتمال فتح التطبيق بـ 1.5 ثانية حتى لا يؤخّر عرض الواجهة أبدًا."
+        ]
+      },
       {
         version: "1.6.6",
         label: "عدّاد الزيارات الخفيف",
@@ -5855,6 +5864,17 @@
     }
   </script>
 
-  <script data-goatcounter="https://hashim.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script>
+    window.addEventListener("load", function() {
+      if (!navigator.onLine) return;
+      setTimeout(function() {
+        var s = document.createElement("script");
+        s.setAttribute("data-goatcounter", "https://hashim.goatcounter.com/count");
+        s.async = true;
+        s.src = "https://gc.zgo.at/count.js";
+        document.body.appendChild(s);
+      }, 1500);
+    });
+  </script>
 </body>
 </html>
